@@ -45,9 +45,10 @@ header{background:#275D38;color:#fff;padding:14px 16px 0;padding-top:calc(14px +
 nav{position:sticky;top:0;z-index:10;background:#275D38;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .tabs{display:flex;max-width:860px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:1 0 auto;background:none;border:0;color:rgba(255,255,255,.78);font:inherit;font-size:.9em;
-  padding:11px 14px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab{flex:1 1 auto;background:none;border:0;color:rgba(255,255,255,.78);font:inherit;font-size:.9em;
+  padding:11px 10px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .tab[aria-selected="true"]{color:#fff;border-bottom-color:#F2CD00;font-weight:700}
+@media (max-width:480px){.tab .en{display:none}.tab{font-size:.95em}}
 main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
 .panel{display:none}.panel.on{display:block}
 h2{font-size:1.15em;margin:22px 0 10px;color:var(--green-ink)}
@@ -91,9 +92,10 @@ details.qa[open]>summary::after{content:"\2212"}
 mark{background:var(--mark);color:inherit;border-radius:3px}
 .empty{display:none;text-align:center;color:var(--muted);padding:24px}
 table{width:100%;border-collapse:collapse;font-size:.86em;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.85em;color:var(--muted);font-weight:600}
-td.r,th.r{text-align:right}
+td.r,th.r{text-align:right;white-space:nowrap}
+.card.tw{padding:6px 8px}
 tr.me td{background:var(--tint);font-weight:700;color:var(--green-ink)}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .big3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
@@ -127,10 +129,10 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 </header>
 <nav>
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="script" aria-selected="true">讲稿 Script</button>
-    <button class="tab" role="tab" data-tab="qa" aria-selected="false">问答 Q&amp;A</button>
-    <button class="tab" role="tab" data-tab="numbers" aria-selected="false">数字 Numbers</button>
-    <button class="tab" role="tab" data-tab="poster" aria-selected="false">海报 Poster</button>
+    <button class="tab" role="tab" data-tab="script" aria-selected="true">讲稿<span class="en"> Script</span></button>
+    <button class="tab" role="tab" data-tab="qa" aria-selected="false">问答<span class="en"> Q&amp;A</span></button>
+    <button class="tab" role="tab" data-tab="numbers" aria-selected="false">数字<span class="en"> Numbers</span></button>
+    <button class="tab" role="tab" data-tab="poster" aria-selected="false">海报<span class="en"> Poster</span></button>
   </div>
 </nav>
 
@@ -636,17 +638,17 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
     <div class="kpi"><div class="k">TSP-10000</div><div class="v">1.42%</div><div class="t">26 s</div></div>
   </div>
   <div class="card tw"><table>
-    <tr><th>TSP-500 / 1000</th><th class="r">Gap 500</th><th class="r">Time</th><th class="r">Gap 1000</th><th class="r">Time</th></tr>
-    <tr class="me"><td>EDISCO</td><td class="r">0.018%</td><td class="r">0.28 s</td><td class="r">0.52%</td><td class="r">1.28 s</td></tr>
-    <tr><td>GenSCO</td><td class="r">0.023%</td><td class="r">1.10 s</td><td class="r">0.559%</td><td class="r">3.50 s</td></tr>
-    <tr><td>NEXCO</td><td class="r">0.28%</td><td class="r">0.33 s</td><td class="r">0.63%</td><td class="r">1.31 s</td></tr>
-    <tr><td>StruDiCO</td><td class="r">0.326%</td><td class="r">0.674 s</td><td class="r">0.535%</td><td class="r">2.614 s</td></tr>
-    <tr><td>CADO</td><td class="r">0.24%</td><td class="r">2.50 s</td><td class="r">0.69%</td><td class="r">8.50 s</td></tr>
-    <tr><td>Fast-T2T</td><td class="r">0.39%</td><td class="r">1.39 s</td><td class="r">0.58%</td><td class="r">5.78 s</td></tr>
-    <tr><td>COExpander</td><td class="r">0.49%</td><td class="r">0.61 s</td><td class="r">0.95%</td><td class="r">2.26 s</td></tr>
-    <tr><td>T2T</td><td class="r">0.78%</td><td class="r">3.05 s</td><td class="r">1.25%</td><td class="r">9.23 s</td></tr>
-    <tr><td>DIFUSCO</td><td class="r">1.55%</td><td class="r">1.43 s</td><td class="r">1.86%</td><td class="r">5.04 s</td></tr>
-    <tr><td>LKH-3 (reference)</td><td class="r">0.00%</td><td class="r">4.64 s</td><td class="r">0.00%</td><td class="r">17.54 s</td></tr>
+    <tr><th>Method</th><th class="r">TSP-500</th><th class="r">s</th><th class="r">TSP-1000</th><th class="r">s</th></tr>
+    <tr class="me"><td>EDISCO</td><td class="r">0.018%</td><td class="r">0.28</td><td class="r">0.52%</td><td class="r">1.28</td></tr>
+    <tr><td>GenSCO</td><td class="r">0.023%</td><td class="r">1.10</td><td class="r">0.559%</td><td class="r">3.50</td></tr>
+    <tr><td>NEXCO</td><td class="r">0.28%</td><td class="r">0.33</td><td class="r">0.63%</td><td class="r">1.31</td></tr>
+    <tr><td>StruDiCO</td><td class="r">0.326%</td><td class="r">0.674</td><td class="r">0.535%</td><td class="r">2.614</td></tr>
+    <tr><td>CADO</td><td class="r">0.24%</td><td class="r">2.50</td><td class="r">0.69%</td><td class="r">8.50</td></tr>
+    <tr><td>Fast-T2T</td><td class="r">0.39%</td><td class="r">1.39</td><td class="r">0.58%</td><td class="r">5.78</td></tr>
+    <tr><td>COExpander</td><td class="r">0.49%</td><td class="r">0.61</td><td class="r">0.95%</td><td class="r">2.26</td></tr>
+    <tr><td>T2T</td><td class="r">0.78%</td><td class="r">3.05</td><td class="r">1.25%</td><td class="r">9.23</td></tr>
+    <tr><td>DIFUSCO</td><td class="r">1.55%</td><td class="r">1.43</td><td class="r">1.86%</td><td class="r">5.04</td></tr>
+    <tr><td>LKH-3 (reference)</td><td class="r">0.00%</td><td class="r">4.64</td><td class="r">0.00%</td><td class="r">17.54</td></tr>
   </table></div>
   <p class="src">TSP-10000: EDISCO 1.42% in 26 s, COExpander 1.45% in 29.49 s, Fast-T2T 1.60%, DIFUSCO 3.10%. Cross-size: the TSP-1000 model is within 4.3% at every other size.</p>
 
@@ -662,10 +664,10 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 
   <h2>Decoder and sampler</h2>
   <div class="card tw"><table>
-    <tr><th>Decoder</th><th class="r">TSP-500</th><th class="r">Time</th><th class="r">TSP-1000</th><th class="r">Time</th></tr>
-    <tr><td>Greedy</td><td class="r">2.10%</td><td class="r">0.11 s</td><td class="r">3.05%</td><td class="r">0.31 s</td></tr>
-    <tr><td>Greedy + 2-opt</td><td class="r">0.18%</td><td class="r">0.19 s</td><td class="r">0.52%</td><td class="r">0.37 s</td></tr>
-    <tr class="me"><td>NEE</td><td class="r">0.018%</td><td class="r">0.28 s</td><td class="r">0.52%</td><td class="r">1.28 s</td></tr>
+    <tr><th>Decoder</th><th class="r">TSP-500</th><th class="r">s</th><th class="r">TSP-1000</th><th class="r">s</th></tr>
+    <tr><td>Greedy</td><td class="r">2.10%</td><td class="r">0.11</td><td class="r">3.05%</td><td class="r">0.31</td></tr>
+    <tr><td>Greedy + 2-opt</td><td class="r">0.18%</td><td class="r">0.19</td><td class="r">0.52%</td><td class="r">0.37</td></tr>
+    <tr class="me"><td>NEE</td><td class="r">0.018%</td><td class="r">0.28</td><td class="r">0.52%</td><td class="r">1.28</td></tr>
   </table></div>
   <div class="card tw"><table>
     <tr><th>Sampler (TSP-500, greedy)</th><th class="r">Steps</th><th class="r">Gap</th><th class="r">Time</th></tr>
