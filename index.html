@@ -631,6 +631,67 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
     <p class="how"><span class="lab">怎么说</span>"If we knew the clean edge, Bayes' rule would give the previous state exactly. We don't, so we average over the network's prediction, smoothed over the last two steps. Every probability in it is closed form, so the step itself is exact."</p>
   </div>
 
+  <div class="card step" id="run">
+    <h3><span class="sn">▶</span><span>一次完整的运行：5 个城市的例子 <span class="en">A worked run</span></span></h3>
+    <p class="warn" style="margin-top:0">说明：没有训练好的模型，所以网络输出 p̂ 是我设定的示意值，而且为了简单没有让它随 X<sub>t</sub> 变化。除此之外，时间网格、B(t)、平滑、后验、采样、解码全部严格按论文公式和代码计算。为简单起见把 i–j 和 j–i 当成同一条边。</p>
+
+    <p class="sub3">每一步做的 5 件事</p>
+    <ol class="tight">
+      <li><b>网络</b>（B 卡，12 层 EGNN）：输入当前的 0/1 边矩阵 X<sub>t</sub>、时间 t、城市坐标，输出每条边一个 0 到 1 的数 p̂，表示"这条边在最终路线里"的把握。</li>
+      <li><b>平滑</b>（DEIS）：p̃ = 1.5 × 本步 p̂ − 0.5 × 上步 p̂。第一步没有上一步，p̃ = p̂。</li>
+      <li><b>后验</b>（C 卡公式 6）：对每条边，用它现在的值 x<sub>t</sub> 和 p̃ 算出 q = "下一时刻它是 1 的概率"。</li>
+      <li><b>掷骰子</b>：每条边抽一个 0 到 1 的随机数 u，u &lt; q 就取 1，否则取 0，得到新的 X<sub>s</sub>。</li>
+      <li><b>交接</b>：X<sub>s</sub> 成为下一步的 X<sub>t</sub>。</li>
+    </ol>
+
+    <p class="sub3">第 3 件事其实就是一行算术</p>
+    <p>把公式 6 对 x<sub>0</sub> = 0 和 1 展开，结果总是 <b>q = b<sub>0</sub> + (b<sub>1</sub> − b<sub>0</sub>) · p̃</b>，b<sub>0</sub>、b<sub>1</sub> 只取决于这是第几步、这条边现在是 0 还是 1。按论文的 β 算出来是：</p>
+    <div class="card tw" style="margin:8px 0"><table>
+      <tr><th>步</th><th>t → s</th><th>现在是 0</th><th>现在是 1</th></tr>
+      <tr><td>1</td><td>1 → 0.8</td><td>0.11 + 0.24 p̃</td><td>0.65 + 0.24 p̃</td></tr>
+      <tr><td>2</td><td>0.8 → 0.6</td><td>0.06 + 0.35 p̃</td><td>0.59 + 0.35 p̃</td></tr>
+      <tr><td>3</td><td>0.6 → 0.4</td><td>0.02 + 0.49 p̃</td><td>0.49 + 0.49 p̃</td></tr>
+      <tr><td>4</td><td>0.4 → 0.2</td><td>0.005 + 0.68 p̃</td><td>0.32 + 0.68 p̃</td></tr>
+      <tr><td>5</td><td>0.2 → 0</td><td>p̃</td><td>p̃</td></tr>
+    </table></div>
+    <p>读法：p̃ 前面的系数是"听网络的程度"，0.24 → 0.35 → 0.49 → 0.68 → 1，越来越大。两列的常数差是"保持现状的程度"，0.53 → 0.53 → 0.46 → 0.31 → 0，越来越小。最后一步完全按网络来。</p>
+    <div class="ex"><span class="lab">验算一个数</span>第 1 步、这条边现在是 0、假设干净值是 1 时的 b<sub>1</sub>：
+      <br>区间 0.8 → 1 内翻转的概率 P(x<sub>t</sub>=0 | x<sub>s</sub>=1) = ½ − ½e<sup>−2(0.8 − 0.528)</sup> = 0.210
+      <br>0 → 0.8 内没翻的概率 P(x<sub>s</sub>=1 | x<sub>0</sub>=1) = ½ + ½e<sup>−2(0.528)</sup> = 0.674
+      <br>0 → 1 内翻转的概率 P(x<sub>t</sub>=0 | x<sub>0</sub>=1) = ½ − ½e<sup>−2(0.8)</sup> = 0.399
+      <br>b<sub>1</sub> = 0.210 × 0.674 ÷ 0.399 = 0.354。同理 b<sub>0</sub> = 0.114。所以 q = 0.114 + 0.240 p̃。</div>
+
+    <p class="sub3">5 个城市的完整运行</p>
+    <p>城市 1(0.1, 0.2)、2(0.5, 0.05)、3(0.9, 0.3)、4(0.7, 0.85)、5(0.2, 0.8)。最优路线 1–2–3–4–5–1。示意的网络输出：路线边的 p̂ 依次是 0.62、0.74、0.86、0.94、0.98，非路线边是 0.38、0.27、0.15、0.07、0.03。</p>
+    <div class="card tw" style="margin:8px 0"><table>
+      <tr><th>t</th><th>12</th><th>23</th><th>34</th><th>45</th><th>15</th><th>13</th><th>14</th><th>24</th><th>25</th><th>35</th></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td><td>1</td><td>0</td></tr>
+      <tr><td>0.8</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0.6</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td><b>1</b></td><td><b>1</b></td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0.4</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td><b>1</b></td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0.2</td><td>1</td><td>1</td><td><b>1</b></td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    </table></div>
+    <p class="zh">每行是该时刻的边状态，第一行 t = 1 是随机起点。前 5 列是最优路线里的边，后 5 列不是。</p>
+    <ul class="tight">
+      <li><b>边 1–4（错的，起点就是 1）</b>：q 依次是 0.74、0.66、0.53、0.34。前几步"保持现状"的分量大，它一直留着，第 4 步才被去掉。</li>
+      <li><b>边 3–4（对的，起点是 0）</b>：q 依次是 0.26、0.34、0.47、0.67，第 4 步才被加上。</li>
+      <li><b>边 1–3（错的）</b>：第 2 步 q 只有 0.14，但随机数抽到 0.05，被偶然加上了。第 3 步 q = 0.53、抽到 0.57，又被去掉。随机性会犯错，后面的步骤会纠正。</li>
+    </ul>
+
+    <p class="sub3">最后：第 6 次调用网络，然后解码</p>
+    <p>在 t = 0 把最终的 X<sub>0</sub> 再喂给网络一次，得到概率矩阵 P（示意：路线边 0.99，其他 0.01）。NEE 算 r = P / d：12 是 2.32，23 是 2.10，45 是 1.97，34 是 1.69，15 是 1.63，其余都在 0.01 左右。依次加入 12、23、45、34，度数都不超过 2，也没有成环。第 5 条边 15 把整条路线闭合，因为它正好是第 n 条边，所以允许。得到 1–2–3–4–5–1。</p>
+
+    <p class="sub3">训练时的一步（对照 A 卡）</p>
+    <ol class="tight">
+      <li>从数据集取一个实例和它的最优路线 X<sub>0</sub>，随机抽一个时间，比如 t = 0.6。</li>
+      <li>每条边独立地以 0.232 的概率翻转（A 卡公式 2），得到 X<sub>0.6</sub>。</li>
+      <li>网络看到 X<sub>0.6</sub>、t = 0.6 和坐标，输出每条边的 p̂。</li>
+      <li>损失 = 0.225 × 所有边的交叉熵之和，0.225 = 1 − √0.6。比如一条路线边 p̂ = 0.8，交叉熵是 −ln 0.8 = 0.22。一条非路线边 p̂ = 0.3，交叉熵是 −ln 0.7 = 0.36。</li>
+      <li>按梯度更新网络参数，换下一个实例。</li>
+    </ol>
+  </div>
+
   <h2 id="ct" class="step">第四部分 连续时间和离散时间 Continuous vs. discrete time</h2>
   <div class="card">
     <p style="margin-top:0">两者都是给边加 0/1 翻转噪声，再训练网络一步步去噪，反向一步的公式结构也一样。<b>区别只在"时间"怎么定义。</b></p>
