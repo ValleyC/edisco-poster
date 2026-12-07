@@ -352,6 +352,18 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
     <p class="so"><span class="lab">所以</span>对称性被精确地造进了网络。那它为什么能带来这么大的提升？</p>
   </div>
 
+  <div class="card step" id="k5b">
+    <h3><span class="sn">!</span><span>常见误解：不变 ≠ 不用坐标 <span class="en">Invariant does not mean coordinate-free</span></span></h3>
+    <p>问题<b>非常关心坐标</b>，因为城市之间的相对位置（形状）完全由坐标决定。问题不关心的只是坐标里的<b>摆放</b>：地图放在哪里、朝哪个方向、是否镜像。</p>
+    <p>所以每个方法都用坐标，区别在于<b>怎么用</b>：</p>
+    <ul class="tight">
+      <li><b>DIFUSCO、T2T、Fast-T2T</b>：把每个城市的 x 和 y 各自做正弦编码，直接当作节点特征（三篇论文的附录都写明了）。特征直接依赖绝对位置，地图一转输入就变了，网络只能从数据里学会"转了还是同一个问题"，这就是 orbit sampling。这样做能工作，只是要花数据去学，而且只能近似。</li>
+      <li><b>EDISCO</b>：坐标只允许以等变的方式使用，也就是相减得到方向、量出距离。形状信息一点不丢，摆放在结构上就影响不了输出。</li>
+    </ul>
+    <p>所以方法的根本恰恰是这句话：<b>问题只通过形状依赖坐标，模型也就应该只通过形状依赖坐标。</b>类比 CNN：CNN 不是不关心像素，而是不关心图案出现在哪个位置。</p>
+    <p class="how"><span class="lab">怎么说</span>"We don't ignore coordinates. The problem depends on the shape of the city layout, not on where the map sits or which way it faces. DIFUSCO and T2T feed sinusoidal features of the raw x and y, so the network has to learn that pose doesn't matter. We use the coordinates only through relative vectors and distances, so the shape is fully kept and the pose can't affect the output."</p>
+  </div>
+
   <div class="card step" id="k6">
     <h3><span class="sn">6</span><span>商空间与局部共享 <span class="en">Why it helps</span></span></h3>
     <p><b>商空间（quotient space）。</b>既然同一条轨道上答案都一样，就可以把每条轨道"捏"成一个点。所有这些点组成的空间叫商空间，记作 X/G。上面第 4 步图里右边那个点，就是商空间里的一个点。论文 Proposition 1 说，学一个不变函数，等价于在商空间上学一个函数。</p>
