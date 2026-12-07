@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#275D38">
+<title>EDISCO Poster Talk</title>
+<style>
+:root{
+  --green:#275D38; --green-ink:#1E4A2C; --gold:#F2CD00; --gold-dark:#8E7400;
+  --bg:#FAFBF9; --surface:#FFFFFF; --tint:#EEF4F0; --goldtint:#FCF5D2;
+  --ink:#1D2520; --muted:#5B6660; --line:#DCE3DE; --chip:#E6EEE9;
+  --mark:#FFF1A8; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+  --fs:17px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --green:#7CC495; --green-ink:#A6DDB8; --gold:#F2CD00; --gold-dark:#E3C552;
+    --bg:#111613; --surface:#18201B; --tint:#1F2A23; --goldtint:#2B2714;
+    --ink:#E6ECE8; --muted:#9AA7A0; --line:#2C3832; --chip:#24302A;
+    --mark:#5A4C00; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --green:#7CC495; --green-ink:#A6DDB8; --gold:#F2CD00; --gold-dark:#E3C552;
+  --bg:#111613; --surface:#18201B; --tint:#1F2A23; --goldtint:#2B2714;
+  --ink:#E6ECE8; --muted:#9AA7A0; --line:#2C3832; --chip:#24302A;
+  --mark:#5A4C00; --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:var(--fs)/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif}
+body.big{--fs:20px}
+a{color:var(--green)}
+header{background:#275D38;color:#fff;padding:14px 16px 0;padding-top:calc(14px + env(safe-area-inset-top))}
+.hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;max-width:860px;margin:0 auto}
+.brand{font-weight:800;font-size:1.35em;letter-spacing:.02em;line-height:1.2}
+.brand span{color:#F2CD00}
+.sub{font-size:.8em;opacity:.85;margin-top:2px}
+.tools{display:flex;gap:6px;flex-shrink:0}
+.tools button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);
+  border-radius:8px;padding:5px 9px;font-size:.78em;cursor:pointer;min-height:34px}
+nav{position:sticky;top:0;z-index:10;background:#275D38;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tabs{display:flex;max-width:860px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;background:none;border:0;color:rgba(255,255,255,.78);font:inherit;font-size:.9em;
+  padding:11px 14px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:#fff;border-bottom-color:#F2CD00;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:1.15em;margin:22px 0 10px;color:var(--green-ink)}
+h2:first-child{margin-top:4px}
+h3{font-size:1em;margin:18px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.card.gold{background:var(--goldtint);border-color:transparent}
+.card.tint{background:var(--tint);border-color:transparent}
+.zh{font-size:.88em;color:var(--muted)}
+.muted{color:var(--muted)}
+ul.tight{margin:6px 0;padding-left:1.2em}ul.tight li{margin:3px 0}
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin:10px 0 4px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:.9em;padding:8px 6px;border-radius:8px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:var(--shadow)}
+.ver{display:none}.ver.on{display:block}
+.vmeta{font-size:.82em;color:var(--muted);margin:6px 0 10px}
+.say{margin:0 0 14px;padding-left:12px;border-left:3px solid var(--line)}
+.say.key{border-left-color:var(--gold)}
+.sec{display:inline-block;font-size:.72em;font-weight:700;color:var(--green);background:var(--tint);
+  border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.cue{display:block;font-size:.8em;color:var(--gold-dark);font-style:italic;margin-bottom:2px}
+b,strong{color:var(--green-ink)}
+.search{position:sticky;top:46px;z-index:5;background:var(--bg);padding:6px 0 8px}
+.search input{width:100%;font:inherit;font-size:.95em;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.8em;padding:5px 11px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.chip.ghost{margin-left:auto;background:none}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;box-shadow:var(--shadow)}
+details.qa>summary{list-style:none;cursor:pointer;padding:12px 40px 12px 14px;position:relative}
+details.qa>summary::-webkit-details-marker{display:none}
+details.qa>summary::after{content:"+";position:absolute;right:14px;top:10px;font-size:1.3em;color:var(--muted)}
+details.qa[open]>summary::after{content:"\2212"}
+.q{font-weight:650;display:block}
+.qn{color:var(--gold-dark);font-weight:700;margin-right:4px}
+.gist{display:block;font-size:.82em;color:var(--muted);margin-top:3px}
+.a{padding:0 14px 12px;border-top:1px dashed var(--line)}
+.a p{margin:10px 0}
+.src{font-size:.78em;color:var(--muted)}
+.cat{font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green);margin-right:6px}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.empty{display:none;text-align:center;color:var(--muted);padding:24px}
+table{width:100%;border-collapse:collapse;font-size:.86em;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.85em;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right}
+tr.me td{background:var(--tint);font-weight:700;color:var(--green-ink)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.big3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.kpi{background:var(--tint);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:.75em;color:var(--muted);font-weight:600}
+.kpi .v{font-size:1.35em;font-weight:800;color:var(--green-ink);line-height:1.2}
+.kpi .t{font-size:.78em;color:var(--muted)}
+@media (min-width:640px){.big3{grid-template-columns:repeat(4,minmax(0,1fr))}}
+figure{margin:10px 0}
+figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+figcaption{font-size:.8em;color:var(--muted);margin-top:6px}
+ol.map{padding-left:1.4em}ol.map li{margin:4px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:var(--muted)}
+.top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;
+  border:0;background:var(--green);color:var(--bg);font-size:1.2em;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:none}
+.top.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <div class="brand">EDISCO <span>poster talk</span></div>
+      <div class="sub">NeurIPS 2026 Sydney · 讲稿 · 问答 · 数字速查</div>
+    </div>
+    <div class="tools">
+      <button id="bigBtn" type="button" aria-pressed="false" title="Larger text">A+</button>
+      <button id="themeBtn" type="button" title="Light or dark">◐</button>
+    </div>
+  </div>
+</header>
+<nav>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="script" aria-selected="true">讲稿 Script</button>
+    <button class="tab" role="tab" data-tab="qa" aria-selected="false">问答 Q&amp;A</button>
+    <button class="tab" role="tab" data-tab="numbers" aria-selected="false">数字 Numbers</button>
+    <button class="tab" role="tab" data-tab="poster" aria-selected="false">海报 Poster</button>
+  </div>
+</nav>
+
+<main>
+<!-- ============================================================ SCRIPT -->
+<section class="panel on" id="script" role="tabpanel">
+
+  <div class="card gold">
+    <h3 style="margin-top:0">开讲前 Before you start</h3>
+    <ul class="tight">
+      <li>先问对方背景："<i>Do you work on combinatorial optimization, or on equivariant / generative models?</i>" 再选 30 秒、2 分钟或 5 分钟版本。</li>
+      <li>指着海报的编号讲，顺序是 <b>1 → 2 → 4 → 5 → 6–8 → 9–12 → Conclusion</b>。灰色方括号是手势提示，不用念。</li>
+      <li>做优化的听众，重点讲结果（6–12）。做等变模型的听众，重点讲 2 和 5（orbit sharing、整条流程都不变）。</li>
+      <li>对方一打断就停下来回答，讲稿只是骨架。</li>
+    </ul>
+  </div>
+
+  <div class="seg" role="group" aria-label="Script length">
+    <button type="button" data-ver="v30" aria-pressed="false">30 s</button>
+    <button type="button" data-ver="v2" aria-pressed="true">2 min</button>
+    <button type="button" data-ver="v5" aria-pressed="false">5 min</button>
+  </div>
+
+  <!-- 30 second -->
+  <div class="ver" id="v30">
+    <p class="vmeta">电梯版。路过的人、时间紧的人用这个。About 80 words.</p>
+    <p class="say key">Hi, I'm Ruogu from the University of Alberta. Routing problems like the traveling salesman problem have a built-in symmetry. <b>If you rotate, reflect or shift the map, the best tour stays the same.</b></p>
+    <p class="say">Current diffusion solvers don't know this, so they have to learn every rotated copy separately. <b>EDISCO builds the symmetry into the model</b>, so its whole distribution of solutions is exactly invariant.</p>
+    <p class="say">As a result, it gets the <b>lowest gaps among the learned solvers we compared</b>, on TSP up to 10,000 cities and CVRP up to 2,000 customers, with only <b>a third to a half of the training data</b>, and it stays robust when the test distribution shifts. Happy to walk you through it.</p>
+  </div>
+
+  <!-- 2 minute -->
+  <div class="ver on" id="v2">
+    <p class="vmeta">标准版，按海报顺序讲一遍。大约 330 个英文词，正常语速约 2 分钟。</p>
+    <p class="say"><span class="sec">§1</span><span class="cue">[point to the three tours]</span>
+      Let me start here. These are the same 100 cities, rotated by 45 degrees and reflected. The best tour is the same tour, with the same length. In TSP and CVRP the cost depends only on distances, so <b>rotations, reflections and translations, the Euclidean group E(2), never change the answer.</b></p>
+    <p class="say"><span class="sec">§2</span><span class="cue">[point to orbit sampling vs. orbit sharing]</span>
+      But diffusion solvers like DIFUSCO and T2T read raw coordinates, so every rotated copy is a new input for them. The usual fix is augmentation or a symmetry loss. We call that <b>orbit sampling</b>, and it is only approximate. EDISCO does <b>orbit sharing</b>. One invariant feature map serves every copy, so the symmetry is exact by construction.</p>
+    <p class="say"><span class="sec">§2</span><span class="cue">[point to the bars]</span>
+      You can see it here. Under random rotations, EDISCO's edge probabilities change by about <b>10 to the minus 7</b>, which is numerical precision. With augmentation they still change by about two hundredths. And at the same model size, the TSP-500 gap goes from <b>2.1 percent</b> for EDISCO to 4 to 6 percent without built-in symmetry.</p>
+    <p class="say"><span class="sec">§4–5</span><span class="cue">[point to the strip, then the flow chart]</span>
+      How it works. Each edge is a binary variable, and we run a <b>continuous-time Markov chain diffusion over edges</b>. We start from random edges. At every step an <b>E(2)-equivariant graph neural network</b> predicts the clean edges, and we sample the next state from the exact posterior of the chain. <b>Five steps</b> are enough. Then a simple decoder, native edge expansion, turns the probabilities into a feasible tour, with no 2-opt or external search. Every stage reads only distances and other invariant quantities, so <b>the whole distribution of solutions is exactly invariant</b>.</p>
+    <p class="say"><span class="sec">§6–8</span><span class="cue">[point to the TSP plots, then CVRP bars]</span>
+      Results. On TSP-500 we get <b>0.018 percent in 0.28 seconds</b>, the best gap and the fastest time among diffusion and expansion solvers. TSP-1000 is 0.52 percent, and TSP-10000 is 1.42 percent in 26 seconds. On CVRP we have the <b>lowest gap at every size</b> from 50 to 500 customers, and a partition extension scales it to 2,000.</p>
+    <p class="say"><span class="sec">§9–12</span><span class="cue">[sweep across the right column]</span>
+      The symmetry pays off most in data and robustness. We use <b>33 to 50 percent of the training data</b>. Under spatial shift our gap gets only <b>4 percent worse</b> on average, against 15 percent for GLOP and 133 percent or more for the other diffusion solvers. One model handles vehicle capacities from 10 to 500. And on real TSPLIB instances we have the lowest mean gap, 0.039 percent.</p>
+    <p class="say key"><span class="sec">Conclusion</span>
+      So the takeaway is: <b>build E(2) into the model rather than learn it.</b> Happy to go deeper into any part.</p>
+  </div>
+
+  <!-- 5 minute -->
+  <div class="ver" id="v5">
+    <p class="vmeta">完整版，给感兴趣、想听细节的人。大约 750 个英文词，5 分钟左右。</p>
+    <p class="say"><span class="sec">Open</span>
+      Hi, thanks for stopping by. I'm Ruogu Chen from the University of Alberta, and this is EDISCO, joint work with Jie Han. Can I ask what you work on?</p>
+    <p class="say"><span class="sec">§1</span><span class="cue">[point to the three tours]</span>
+      Let me start with these three pictures. It's the same 100 cities. In the middle I rotated them by 45 degrees, and on the right I reflected them. The best tour is the same tour, with the same length. That's true for any routing problem whose cost depends only on distances, like the traveling salesman problem and capacitated vehicle routing. Rotations, reflections and translations form the <b>Euclidean group E(2)</b>, and they never change the optimal solution.</p>
+    <p class="say"><span class="sec">§1</span>
+      But diffusion solvers like DIFUSCO and T2T take raw coordinates, so for them each rotated copy is a brand-new input. The standard fix is data augmentation or a symmetry loss, which gives approximate invariance at best.</p>
+    <p class="say"><span class="sec">§2</span><span class="cue">[point to the two boxes]</span>
+      We call that <b>orbit sampling</b>. You show the network some rotated copies and hope it learns the symmetry. EDISCO does <b>orbit sharing</b>. One invariant feature map serves the whole orbit, so the symmetry holds exactly, by construction.</p>
+    <p class="say"><span class="sec">§2</span><span class="cue">[point to the bars]</span>
+      Here's the evidence. We randomly rotate, reflect and translate test instances and measure how much the edge probabilities change. For EDISCO it's <b>1.2 times 10 to the minus 7</b>, which is numerical precision. A non-equivariant model changes by almost 0.1, and with augmentation still about 0.02. In this ablation, same model size and greedy decoding on TSP-500, EDISCO gets <b>2.1 percent</b>. Swap in a normal GNN and it nearly triples, to 5.95. Augmentation only recovers about half, 4.1, and the Sym-NCO symmetry loss gives 4.85.</p>
+    <p class="say"><span class="sec">§4</span><span class="cue">[point along the strip, left to right]</span>
+      Now, how does it work? This strip is a real run on a TSP-100 instance. At t equals 1 the edges are completely random. Every step, the model cleans them up, and after a few steps we have a tour. Here it reaches a 0.0 percent gap.</p>
+    <p class="say"><span class="sec">§5</span><span class="cue">[point to card A]</span>
+      There are three pieces. First, the diffusion. Each edge is a binary variable, and a <b>continuous-time Markov chain</b> flips edges at a rate beta of t. Because time is continuous, the transition probabilities are in closed form, so in training we can jump straight to any noise level.</p>
+    <p class="say"><span class="sec">§5</span><span class="cue">[point to card B]</span>
+      Second, the score network, an <b>E(2)-equivariant graph neural network</b>, or EGNN. Messages only see distances, and coordinates only move along relative vectors. So every hidden feature is invariant, and so are the edge probabilities at the end. Formally, learning happens on a <b>2n minus 3 dimensional quotient</b> instead of all 2n coordinates. In practice, the same local edge neighborhood is represented the same way wherever it sits and however it's turned.</p>
+    <p class="say"><span class="sec">§5</span><span class="cue">[point to card C]</span>
+      Third, sampling and decoding. At each step we sample from the <b>exact posterior</b> of the chain, using a multi-step solver called DEIS. Five steps are enough, and you can change the step count without retraining. On TSP-500, 5 steps give 2.10 percent in 0.11 seconds, and 10 steps give 1.99 percent in 0.2 seconds. Then <b>native edge expansion</b> turns probabilities into a tour. It ranks edges by probability over length and adds the best feasible one, checking degree, subtours and, for CVRP, capacity. There's no 2-opt and no external local search.</p>
+    <p class="say key"><span class="sec">§5</span>
+      And because every stage reads only invariant quantities, <b>the whole distribution of solutions is exactly invariant</b>, not just the network. For CVRP, capacity enters only through invariant ratios like demand over capacity, which scale and shift the messages.</p>
+    <p class="say"><span class="sec">§6</span><span class="cue">[point to the two scatter plots, bottom left is best]</span>
+      Results. These plots are gap against time per instance, so bottom left is best. On TSP-500, <b>0.018 percent in 0.28 seconds</b>. On TSP-1000, 0.52 percent in 1.28 seconds. Both are the best gap and the fastest time among diffusion and expansion solvers. TSP-100 matches Concorde, and TSP-10000 is 1.42 percent in 26 seconds.</p>
+    <p class="say"><span class="sec">§7–8</span><span class="cue">[point to the CVRP bars, then the two boxes below]</span>
+      On CVRP we have the <b>lowest gap at every size</b>, from 0.29 percent at 50 customers to 1.70 percent at 500, without any local search, and we're the fastest at 500. For 1,000 and 2,000 customers we make the partition step itself a diffusion model. That gives routes 7.5 and 7.7 percent shorter than LKH-3, slightly better than UDC and 26 to 36 times faster.</p>
+    <p class="say"><span class="sec">§9</span><span class="cue">[point to the sample-efficiency curve]</span>
+      Where the symmetry really pays off is data and robustness. We train on <b>33 to 50 percent of the data</b> the other diffusion solvers use, and this curve shows EDISCO below both non-equivariant variants at every training budget. Even trained on poor heuristic labels, farthest insertion with a 7.5 percent gap, we get 0.82 percent.</p>
+    <p class="say"><span class="sec">§10</span><span class="cue">[point to the four tours and the bars]</span>
+      Under spatial shift, trained on uniform cities and tested on clustered, explosion and implosion layouts, our gap gets only <b>4 percent worse</b> on average. GLOP gets 15 percent worse, and the other diffusion solvers 133 percent or more.</p>
+    <p class="say"><span class="sec">§11</span>
+      Under capacity shift, <b>one capacity-conditioned model</b> covers vehicle capacities from 10 to 500, with gaps from 0.26 to 0.78 percent. Models trained at a single capacity degrade quickly away from it.</p>
+    <p class="say"><span class="sec">§12</span>
+      And on 29 real TSPLIB instances, trained only on random TSP-100, we get the <b>lowest mean gap, 0.039 percent</b>.</p>
+    <p class="say key"><span class="sec">Conclusion</span><span class="cue">[point to the green box]</span>
+      So the message is: <b>build E(2) into the model rather than learn it.</b> You get exact symmetry, better tours with less data, and robustness under shift. The paper and code are on the QR codes. Any questions?</p>
+  </div>
+
+  <h2>三句一定要记住 Lines to remember</h2>
+  <div class="card tint">
+    <p class="say key" style="margin-bottom:8px">"Rotate the map and the best tour doesn't change. Our solver knows that exactly."</p>
+    <p class="say key" style="margin-bottom:8px">"Orbit sharing, not orbit sampling."</p>
+    <p class="say key" style="margin-bottom:0">"It's exact for the whole distribution, through the sampler and the decoder, not just the network."</p>
+  </div>
+
+  <h2>接问题时好用的句子 Useful phrases</h2>
+  <div class="card">
+    <ul class="tight">
+      <li><b>Buying time:</b> "That's a great question. Let me show you on the poster."</li>
+      <li><b>Pointing:</b> "The number is right here, in section 6." / "That's in Table 5 of the paper."</li>
+      <li><b>Clarifying:</b> "Do you mean scaling the coordinates, or changing the number of cities?"</li>
+      <li><b>Not sure:</b> "I don't want to guess the exact number. Can I email you after the session?"</li>
+      <li><b>Not tried:</b> "We haven't tried that yet. My expectation is ..., but it's a good direction."</li>
+      <li><b>Disagreeing politely:</b> "That's fair. One thing I'd add is ..."</li>
+      <li><b>Wrapping up:</b> "Thanks for the question. The code is on GitHub if you want to try it."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ Q&A -->
+<section class="panel" id="qa" role="tabpanel">
+  <div class="search">
+    <input id="q" type="search" placeholder="搜索问题 Search, e.g. augmentation, NEE, CVRP" autocomplete="off">
+    <div class="chips" id="chips">
+      <button class="chip" type="button" data-cat="all" aria-pressed="true">全部 All</button>
+      <button class="chip" type="button" data-cat="idea" aria-pressed="false">动机 Idea</button>
+      <button class="chip" type="button" data-cat="method" aria-pressed="false">方法 Method</button>
+      <button class="chip" type="button" data-cat="results" aria-pressed="false">实验 Results</button>
+      <button class="chip" type="button" data-cat="limits" aria-pressed="false">局限 Limits</button>
+      <button class="chip ghost" type="button" id="toggleAll">全部展开</button>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.85em;margin:4px 0 6px">先只看问题自己答一遍，再点开对照。灰色小字是中文要点。带 ★ 的来自审稿人或 AC，最可能被问到。</p>
+
+  <div id="qalist">
+
+  <!-- ---------------- IDEA ---------------- -->
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">1</span>What is E(2), and what's the difference between equivariant and invariant here?</span>
+      <span class="gist">E(2) 是平面上的旋转、反射、平移。坐标跟着变是等变，边概率和路线不变是不变。</span></summary>
+    <div class="a">
+      <p>E(2) is the group of rotations, reflections and translations of the plane. <b>Equivariant</b> means the output moves with the input. Our hidden coordinates rotate when the cities rotate. <b>Invariant</b> means the output doesn't change at all. Our edge probabilities and the final tour, written as node indices, are identical for every rotated, reflected or shifted copy.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">2</span>Augmentation is cheap. Why build the symmetry into the architecture?</span>
+      <span class="gist">增强只是近似。同样大小的模型，增强只追回一半差距：5.95 → 4.10，EDISCO 2.10。</span></summary>
+    <div class="a">
+      <p>With augmentation the network still has to <b>learn</b> the symmetry from examples, and with finite training it only gets it approximately. It also spends capacity and data on learning rotations.</p>
+      <p>In our ablation at the same model size (TSP-500, greedy decoding), a normal GNN gets <b>5.95%</b>. Adding E(2) augmentation brings it to <b>4.10%</b>, so it recovers only about half. The Sym-NCO symmetry loss gives 4.85%, and EDISCO gets <b>2.10%</b>. The probe shows the same thing. After augmentation, edge probabilities still change by 1.7×10⁻² under random transforms, against 1.2×10⁻⁷ for EDISCO.</p>
+      <p class="src">Paper: Tables 5 and 6.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">3</span>The quotient is only 3 dimensions smaller, 2n−3 instead of 2n. Why are the gains so large?</span>
+      <span class="gist">命题 1 是整体层面的说法。真正的好处是局部的：同样的局部几何结构在任何位置和朝向都共享同一表示。</span></summary>
+    <div class="a">
+      <p>Proposition 1 is the global, formal statement. Learning an invariant function of the whole instance means learning on a (2n−3)-dimensional quotient. The practical benefit is <b>local</b>. Messages depend only on distances, so the same local edge neighborhood gets the same representation wherever it appears and however it's oriented, both inside one instance and across instances.</p>
+      <p>A non-equivariant network has to see each local pattern in many positions and orientations before it treats them alike. That's where the data efficiency comes from. In the sample-efficiency curve EDISCO is below both non-equivariant variants at every training budget.</p>
+      <p class="src">Paper: Proposition 1, Corollary 2, Figure 5.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">4</span>What does "distribution-level invariance" mean? Isn't an invariant network enough?</span>
+      <span class="gist">扩散是生成模型，得到的是解的分布。网络、采样器、kNN 图、解码器每一步都不变，整个分布才不变。</span></summary>
+    <div class="a">
+      <p>EDISCO is generative. It defines a distribution p(X | cities) over solutions in node-index form. We show p(X | g·c) = p(X | c) for every rotation, reflection or translation g. For that, <b>every stage</b> has to be invariant: the score network, the reverse sampler, the kNN graph and the decoder. An invariant network alone isn't enough, because a sampler or decoder that reads raw coordinates could break the symmetry again.</p>
+      <p>A concrete way to say it: in exact arithmetic, if you rotate the input and keep the same random seed, you get exactly the same tour.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">5</span>Is it really exact in practice, with floating point?</span>
+      <span class="gist">数学上精确，数值上 1.2×10⁻⁷，就是数值精度的下限。</span></summary>
+    <div class="a">
+      <p>It's exact mathematically. Numerically, we measured the mean of the maximum change in any edge probability over 1,280 TSP-100 test instances with 16 random E(2) transforms each. EDISCO gets <b>1.2×10⁻⁷</b>, the numerical precision floor. A non-equivariant model gets 9.4×10⁻², and 1.7×10⁻² with augmentation.</p>
+      <p class="src">Paper: Table 6.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">6</span>★ Equivariant diffusion already exists for molecules and crystals. What's new?</span>
+      <span class="gist">它们生成连续的几何（原子坐标、晶格）。我们生成离散的边决策，而且不变性要经过稀疏图和带约束的解码器，一直保持到最终可行解。</span></summary>
+    <div class="a">
+      <p>Yes. Equivariant diffusion is well established for molecules (Hoogeboom et al., E(3) diffusion, ICML 2022) and crystal structures (Lin et al., ICML 2024), and we cite both. Two differences:</p>
+      <p><b>What is generated.</b> Those models generate continuous geometry, like atom positions or lattices. EDISCO keeps the geometry fixed and generates <b>discrete combinatorial decisions</b>, binary edge variables, with a categorical CTMC.</p>
+      <p><b>How far the guarantee goes.</b> Our guarantee has to survive two extra stages they don't have, graph sparsification and a constrained decoder that enforces degree, subtour and capacity constraints. So the invariance holds for the <b>final feasible solution</b>.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">7</span>How is this different from Sym-NCO or POMO-style augmentation?</span>
+      <span class="gist">它们都是 orbit sampling，鼓励不变但不保证。Sym-NCO 的损失在消融里 4.85%，比增强还差。</span></summary>
+    <div class="a">
+      <p>Both are orbit sampling. Sym-NCO adds a symmetry regularization loss, and POMO-style inference averages over a few augmented copies. They encourage invariance, but the model itself isn't invariant. In our ablation the Sym-NCO loss gives 4.85% on TSP-500 with greedy decoding, worse than plain augmentation (4.10%) and far from EDISCO (2.10%).</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">8</span>★ What about scale invariance?</span>
+      <span class="gist">先问清是"坐标缩放"还是"问题规模"。缩放：没有内置，输入归一化到单位正方形。规模：没有理论保证，但 TSP-1000 模型在所有其他规模都低于 4.3%。</span></summary>
+    <div class="a">
+      <p>First ask which one they mean: "Do you mean scaling the coordinates, or changing the number of cities?"</p>
+      <p><b>Scaling the coordinates.</b> Multiplying all coordinates by a constant also keeps the optimal tour, but scaling isn't part of E(2) and we don't build it in. We normalize inputs to the unit square, as prior work does, which handles it in practice.</p>
+      <p><b>Problem size.</b> There's no formal guarantee across n, but we test it. A model trained on TSP-1000 stays within a <b>4.3%</b> gap at every other size, better than DIFUSCO and T2T. Stronger guarantees across sizes are future work.</p>
+      <p class="src">Paper: Figure 2.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">9</span>What about permuting the node labels?</span>
+      <span class="gist">GNN 本身就对节点重排等变。节点编号只在完全相等时打破平局，随机坐标下概率为零。</span></summary>
+    <div class="a">
+      <p>The model is also permutation equivariant, because it's a graph neural network with shared weights. Relabeling the nodes relabels the predicted edges the same way. Node indices are only used to break exact ties, for equal distances in the kNN graph or equal decoder scores. That's a fixed rule, and with random coordinates ties happen with probability zero.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">10</span>★ How does this relate to geometry-aware discrete MCMC, like EDLP and HiSS?</span>
+      <span class="gist">它们对单个实例从头跑马尔可夫链，几何指的是能量地形。我们学一个跨实例共享的条件分布，几何指城市坐标本身。</span></summary>
+    <div class="a">
+      <p>Different "geometry" and a different use case. EDLP and HiSS sample the Boltzmann distribution of <b>one fixed instance</b>. Their geometry is the energy landscape over tours, with flat modes and barriers, and they run a new chain for every instance (their TSP studies use 8 and 14 cities with 10,000 iterations).</p>
+      <p>EDISCO <b>learns a conditional distribution shared across instances</b>. Our geometry is the city layout itself and its E(2) symmetry. One trained model solves new instances in 5 denoising steps, and we evaluate from TSP-100 up to TSP-10000.</p>
+      <p class="src">Paper: Appendix C (Extended Related Work).</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">11</span>Why diffusion for combinatorial optimization at all?</span>
+      <span class="gist">一个实例常有多个好解，扩散模型能表示这种多峰分布，又能并行预测所有边。</span></summary>
+    <div class="a">
+      <p>An instance often has several near-optimal tours. A generative model can represent that multimodal distribution instead of averaging the options into one blurry prediction. Diffusion also predicts all edges in parallel, unlike autoregressive models that build the tour city by city, and it currently leads the non-autoregressive family on these benchmarks.</p>
+    </div>
+  </details>
+
+  <!-- ---------------- METHOD ---------------- -->
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">12</span>Why a continuous-time Markov chain instead of discrete-time diffusion like DIFUSCO?</span>
+      <span class="gist">连续时间有闭式转移概率，推理步数和步长可以随便换、不用重训，还能用多步求解器。5 步 DEIS 0.11 s 对 DIFUSCO 120 步 2.67 s。</span></summary>
+    <div class="a">
+      <p>A continuous-time chain gives closed-form transition probabilities between any two times. In training we sample X_t directly at any t, and at inference we can choose any schedule <b>without retraining</b>. That lets us bring multi-step ODE-style solvers like DEIS and PNDM to a discrete edge space.</p>
+      <p>On TSP-500 with greedy decoding, DIFUSCO uses 120 steps for 9.41% in 2.67 s, and T2T gets 5.09% in 2.30 s. EDISCO with 5-step DEIS-2 gets <b>2.10% in 0.11 s</b>, about 24 times faster than DIFUSCO.</p>
+      <p class="src">Paper: Table 10.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">13</span>★ How exactly does the reverse sampling work?</span>
+      <span class="gist">预测干净边 → 平滑最近几次预测 → 每条边从精确的类别后验里采样。最后一步预测交给解码器。</span></summary>
+    <div class="a">
+      <p>Three steps, repeated T = 5 times:</p>
+      <p><b>Predict:</b> the network outputs clean-edge probabilities p̂(X₀ | X_t).<br>
+         <b>Smooth:</b> recent predictions are combined Adams-Bashforth style into p̃, as in DEIS or PNDM, then clamped to [0, 1].<br>
+         <b>Sample:</b> each edge is drawn from the exact categorical posterior<br>
+         q(x_s | x_t, p̃) = Σ over x₀ of P(x_t | x_s) P(x_s | x₀) / P(x_t | x₀) · p̃(x₀ | x_t).</p>
+      <p>The transition probabilities are closed form, so this step is exact given p̃. After the last step, one final clean prediction at t = 0 goes to the decoder.</p>
+      <p class="src">Paper: Equation 12, Algorithm 2, Appendix F.1.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">14</span>Why DEIS-2 with 5 steps? What about other solvers?</span>
+      <span class="gist">5 步 DEIS-2：2.10%，0.11 s。PNDM-50 略好 1.95% 但慢 9.4 倍。PNDM 5 步只有 5.29%，因为它的历史还没攒够。</span></summary>
+    <div class="a">
+      <p>On the TSP-500 sweep with greedy decoding and the same trained model, 5-step DEIS-2 gives <b>2.10% in 0.11 s</b>. 10 steps give 1.99% in 0.20 s. PNDM with 50 steps is slightly better at 1.95% but 9.4 times slower. PNDM with only 5 steps gets 5.29%, because its fourth-order smoother needs a history of predictions that isn't available yet. That's why DEIS-2 is the choice in the few-step regime. RK4 and Heun reach about 1.97% to 1.99% with 20 network calls.</p>
+      <p class="src">Paper: Table 10.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">15</span>What goes into the network? Where does the geometry enter?</span>
+      <span class="gist">TSP 节点特征是同一个可学习向量，不含位置。边特征来自带噪边状态。几何只通过距离和相对向量进入。12 层，宽 256，约 5.5M 参数。</span></summary>
+    <div class="a">
+      <p>For TSP every node starts from <b>one shared learned embedding</b>, so node features carry no position. Edge features start from the noisy edge state X_t. Time enters through a sinusoidal embedding that modulates the edge update. Geometry enters only through <b>pairwise distances</b> in the messages and <b>relative vectors</b> in the coordinate update.</p>
+      <p>The network has 12 EGNN layers with hidden size 256, about 5.5M parameters, similar to DIFUSCO and T2T at 5.3M. For CVRP, demand ratios like d_i / Q are added to the node and edge features.</p>
+      <p class="src">Paper: Equations 7 to 10, Appendix E.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">16</span>If the output only reads invariant features, why update coordinates at all?</span>
+      <span class="gist">这是 EGNN 的设计：坐标沿相对向量移动，保持等变，后面的层在更新后的坐标上量距离，表达能力更强。</span></summary>
+    <div class="a">
+      <p>That's the EGNN design. Coordinates move along relative vectors weighted by invariant scalars, so they stay equivariant, and later layers measure distances on these refined positions. That gives the network richer geometric features without breaking invariance. The output head never reads coordinates directly, only invariant edge states. The step size α = 0.1 and the tanh temperature τ = 10 are ablated in the appendix.</p>
+      <p class="src">Paper: Tables 14 to 16.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">17</span>How do you scale to 10,000 cities? Doesn't the kNN graph break invariance?</span>
+      <span class="gist">kNN 只按距离选邻居，相同距离按编号打破平局，所以图本身不变。显存从 O(n²) 降到 O(kn)，一张 48 GB A6000 就能训到 TSP-10000。</span></summary>
+    <div class="a">
+      <p>Above 100 nodes we use a k-nearest-neighbor graph, with k = 50 for TSP-500 and k = 100 for TSP-1000 and TSP-10000. Neighbors are chosen by distance, which is invariant, and exact ties are broken by node index. So the graph is identical under any E(2) transform and the proof carries over unchanged. Memory drops from O(n²) to O(kn), and everything trains on <b>one 48 GB RTX A6000</b>, up to TSP-10000.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">18</span>★ How are the feasibility constraints enforced, how often, and at what cost?</span>
+      <span class="gist">训练不加约束。最后解码时只做一次：按排序加边，检查度数 ≤ 2、不提前成环（并查集）、CVRP 再查容量。去噪过程中不投影，也不多调网络。</span></summary>
+    <div class="a">
+      <p>Training doesn't impose constraints, so intermediate noisy states can be infeasible. Feasibility is enforced <b>once, at the end</b>. After the final clean prediction, the decoder adds edges in ranked order and accepts an edge only if both endpoints have degree below two and it doesn't close a subtour early, which we check with union-find. For CVRP it also checks that the route load stays within capacity Q.</p>
+      <p>There's no projection during denoising and no extra network call. Each check is constant time per candidate, so sorting the candidates dominates. The whole pipeline, all five steps plus decoding, takes <b>0.28 s on TSP-500</b> and 1.28 s on TSP-1000.</p>
+      <p class="src">Paper: Section 3.5, Algorithm 2, Table 5.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">19</span>What is native edge expansion (NEE), and why does it beat 2-opt?</span>
+      <span class="gist">按 概率 ÷ 边长 排序，逐条加可行边。TSP-500：贪心 2.10% → NEE 0.018%，好于贪心 + 2-opt 的 0.18%。TSP-1000 两者都是 0.52%，NEE 更慢。</span></summary>
+    <div class="a">
+      <p>NEE ranks every candidate edge by r_ij = (P_ij + P_ji) / (2(d_ij + ε)), the predicted probability divided by the edge length, and keeps adding the best feasible edge until the tour is complete. Dividing by length favors short edges among the likely ones.</p>
+      <p>On TSP-500 it brings the gap from 2.10% with greedy decoding down to <b>0.018%</b>, better than greedy plus 2-opt at 0.18%, in 0.28 s against 0.19 s. On TSP-1000 both reach 0.52%, and NEE is slower, 1.28 s against 0.37 s. So NEE matches or beats 2-opt in quality without any external local search.</p>
+      <p><b>If asked "isn't 2-opt invariant too?":</b> Yes, 2-opt only uses distances, so it doesn't break the symmetry either. The point of NEE is a native decoder that reads the model's probabilities directly and reaches the same or better quality.</p>
+      <p class="src">Paper: Equation 13, Table 5.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">20</span>★ How much of the improvement comes from the EGNN and how much from NEE?</span>
+      <span class="gist">大约 2/3 来自 EGNN，1/3 来自 NEE。TSP-500：EGNN 3.85 个百分点（64.9%），NEE 2.08 个百分点（35.1%）。</span></summary>
+    <div class="a">
+      <p>About <b>two thirds from the EGNN</b> and one third from NEE.</p>
+      <p>On TSP-500, swapping a normal GNN for the EGNN goes from 5.95% to 2.10%, 3.85 points or 64.9% of the total improvement. NEE then goes from 2.10% to 0.018%, 2.08 points or 35.1%. On TSP-1000 it's 7.85% to 3.05% (65.5%) and then 3.05% to 0.52% (34.5%).</p>
+      <p class="src">Paper: Table 5.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">21</span>How do you handle CVRP and the vehicle capacity?</span>
+      <span class="gist">容量只通过不变的比值进入：d_i/Q、(d_i+d_j)/Q、|d_i−d_j|/Q 和全局 [log λ, Σd_i/Q]，用 FiLM 缩放平移消息。一个模型覆盖 Q = 10 到 500。</span></summary>
+    <div class="a">
+      <p>Capacity enters only through <b>invariant scalars</b>: d_i / Q per node, (d_i + d_j) / Q and |d_i − d_j| / Q per edge, and a global vector [log λ, Σ d_i / Q], where λ = Q / Q_default. The global vector is embedded and scales and shifts the messages through FiLM. Because all of these are invariant, the distribution stays E(2)-invariant for every fixed capacity.</p>
+      <p>The decoder is the same NEE with a capacity check, and a route closes at the depot when no customer fits. One model trained on capacities from 10 to 500 gets <b>0.26% to 0.78%</b> on CVRP-100 across all seven capacities.</p>
+      <p class="src">Paper: Equation 11, Table 4.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">22</span>How does CVRP-1000 and 2000 work?</span>
+      <span class="gist">两阶段：先用扩散生成"同一路线"矩阵分组（谱聚类 + 容量调整），再把每组加仓库当小 TSP 用原来的 EDISCO 解。比 LKH-3 短 7.5% / 7.7%，比 UDC 快 36× / 26×。</span></summary>
+    <div class="a">
+      <p>We follow the divide-and-conquer approach of GLOP and UDC, but make the partition step itself a diffusion model. <b>Stage 1</b> diffuses a same-route indicator A_ij between customers, conditioned on invariant distance and demand features. Spectral clustering and capacity rebalancing then make the clusters feasible. <b>Stage 2</b> solves each cluster plus the depot as a small TSP with the unchanged EDISCO TSP model and NEE. Both stages are invariant, so the whole pipeline is.</p>
+      <p>It's 7.50% and 7.70% shorter than LKH-3 at 1,000 and 2,000 customers, in 1.2 s and 3.0 s. That's slightly better than UDC (−7.33%, −7.53%) and 36 and 26 times faster. Replacing the diffusion partitioner with k-means gives only −4.09% and −4.70%.</p>
+      <p class="src">Paper: Appendix A.2, Table 8.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">23</span>How is it trained? What labels and how much data?</span>
+      <span class="gist">监督学习，标签来自 Concorde、LKH-3、HGS-CVRP。损失是 (1−√t) 加权交叉熵。数据量是别人的 33%–50%。单张 A6000。</span></summary>
+    <div class="a">
+      <p>It's supervised on solver labels: Concorde for TSP-100, LKH-3 for TSP-500, 1000 and 10000, and HGS-CVRP for CVRP. The loss is cross-entropy on the clean edges, weighted by (1 − √t) to emphasize low-noise times. We use AdamW with learning rate 2×10⁻⁴ and a cosine schedule.</p>
+      <p>Data: 500K instances at TSP-50 and 100, against 1.5M for DIFUSCO and T2T. That's 60K against 128K at TSP-500, 30K against 64K at TSP-1000, and 3K against 6.4K at TSP-10000. For CVRP it's 39% to 50% of COExpander's data. Larger sizes start from a smaller-size checkpoint. Everything trains on a <b>single RTX A6000</b>.</p>
+      <p class="src">Paper: Algorithm 1, Appendix E, Table 17.</p>
+    </div>
+  </details>
+
+  <!-- ---------------- RESULTS ---------------- -->
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">24</span>Is the timing comparison fair?</span>
+      <span class="gist">所有神经网络基线都在同一台机器上重测：一张 A6000，batch 1，单线程，按 StruDiCO / NEXCO 的协议，各方法用自己的标准解码设置。</span></summary>
+    <div class="a">
+      <p>We re-measured every neural baseline on the same machine, one RTX A6000 with dual Xeon Gold 5218R CPUs, at <b>batch size 1, single thread</b>, following the StruDiCO and NEXCO protocol. Each method uses its own standard decoding configuration. The exceptions are a few baseline times in the large-CVRP and MIS tables, which are per-instance averages of totals reported in their papers, and the captions say so. Classical solvers run on the same hardware with default settings.</p>
+      <p class="src">Paper: Appendix E.2.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">25</span>Your margins over GenSCO and StruDiCO are small. Is the difference meaningful?</span>
+      <span class="gist">诚实回答：TSP 上大家都接近最优，差距小。TSP-1000 上和 StruDiCO 的差别在随机种子波动内，算打平。我们的优势是更快、数据更少、不用 2-opt、分布偏移下稳得多。</span></summary>
+    <div class="a">
+      <p>Honestly, on uniform TSP everyone is close to optimal, so the gap margins are small. At TSP-1000 our 0.52% against StruDiCO's 0.535% is within our seed variation of ±0.03 points, so I'd call that a tie on gap.</p>
+      <p>The differences are elsewhere. We're faster (TSP-500 in 0.28 s against 1.10 s for GenSCO, TSP-1000 in 1.28 s against 2.61 s for StruDiCO), we use a third to a half of the data, we don't need 2-opt, and we're much more robust under shift, where the differences are large.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">26</span>How much do results vary between runs?</span>
+      <span class="gist">5 个随机种子取平均，波动在 ±0.03 个百分点以内。</span></summary>
+    <div class="a">
+      <p>All EDISCO numbers are averaged over five inference runs with different random seeds. The run-to-run variation in gap is within ±0.03 percentage points.</p>
+      <p class="src">Paper: Appendix E.3.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">27</span>★ What if you have fewer labels, or worse labels?</span>
+      <span class="gist">只用 10% 的 TSP-50 数据，gap 仍低于 0.07%（DIFUSCO 2.8%，T2T 2.1%）。用最远插入法的差标签（本身差 7.5%），我们 0.82%（DIFUSCO 2.75%，T2T 1.35%）。</span></summary>
+    <div class="a">
+      <p><b>Fewer labels:</b> with only 10% of the TSP-50 training data, EDISCO stays below a <b>0.07%</b> gap, while DIFUSCO reaches 2.8% and T2T 2.1%.</p>
+      <p><b>Worse labels:</b> trained on farthest-insertion tours, which are 7.5% from optimal, EDISCO gets <b>0.82%</b>, against 2.75% for DIFUSCO and 1.35% for T2T. All with greedy decoding.</p>
+      <p class="src">Paper: Section 4.4, Figure 4.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">28</span>Why is it so robust under spatial distribution shift?</span>
+      <span class="gist">不变特征只依赖局部相对几何，不依赖训练分布里"东西通常在哪"。平均退化 4%，GLOP 15%，DIFUSCO 133%，Fast-T2T 1961%。</span></summary>
+    <div class="a">
+      <p>Following Bi et al. (NeurIPS 2022), we train on uniform TSP-100 and test on Cluster, Explosion and Implosion layouts. Deterioration is the shifted gap divided by the uniform gap, minus one. EDISCO's average deterioration is <b>4%</b>, against 15% for GLOP, 25% for AMDKD+EAS, 133% for DIFUSCO, 687% for T2T and 1961% for Fast-T2T. Its average gap of 0.04% is the lowest too.</p>
+      <p>The reason is that the invariant features depend only on <b>local relative geometry</b>, not on coordinate-frame patterns of the training distribution. A non-equivariant model partly memorizes where things usually are in the unit square.</p>
+      <p class="src">Paper: Table 2. Uses greedy + 2-opt for EDISCO and the diffusion baselines.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">29</span>Why do CVRP-1000 and 2000 have negative gaps?</span>
+      <span class="gist">这两个规模 HGS 太慢，按 UDC 用默认设置的 LKH-3 作参照。LKH-3 在这里不是最优，所以更短的解就是负 gap。</span></summary>
+    <div class="a">
+      <p>At 1,000 and 2,000 customers HGS-CVRP is too slow, so following UDC we use LKH-3 with default settings as the reference. LKH-3 isn't optimal at that size, so a shorter solution gives a negative gap. GLOP, UDC and EDISCO are all below LKH-3. The LKH-3 and UDC numbers come from the UDC paper.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">30</span>Why does TSPLIB use sampling and 2-opt instead of NEE?</span>
+      <span class="gist">为了和已发表的 TSPLIB 数字可比，用 T2T 的标准协议：4 次采样 + 2-opt。29 个实例平均 0.039%，最差 d198 0.35%。</span></summary>
+    <div class="a">
+      <p>To be comparable with published TSPLIB numbers we use the standard protocol of T2T, 4× sampling plus 2-opt. That's 29 instances with 50 to 200 nodes, and the model is trained only on random TSP-100. The mean gap is <b>0.039%</b>, against 0.060% for GenSCO, 0.09% for NEXCO and 0.133% for T2T. All small instances are solved optimally, and every instance stays below 0.4%, the worst being d198 at 0.35%.</p>
+      <p class="src">Paper: Table 12.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">31</span>What do the Steiner tree and MIS experiments show?</span>
+      <span class="gist">Steiner 树也有 E(2) 对称但解是树：PNDM-50 下 1.53/1.38/1.56%，学习方法中最好。MIS 没有坐标，只测扩散引擎：第二好，仅次于慢得多的 GenSCO。</span></summary>
+    <div class="a">
+      <p><b>Euclidean Steiner tree</b> is also E(2)-symmetric, but the solution is a tree, not a cycle. We use the same EGNN with a terminal flag and a Kruskal-style decoder. With 50-step PNDM we get <b>1.53%, 1.38% and 1.56%</b> at 10, 20 and 50 terminals, the best among learned solvers (Fast-T2T is about 2.2%).</p>
+      <p><b>MIS</b> has no coordinates, so E(2) doesn't apply. We swap in a plain GNN to test only the CTMC engine. It's second best, behind GenSCO, which uses far more search time (about a minute per RB graph against 0.08 s).</p>
+      <p class="src">Paper: Tables 7 and 9.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="results">
+    <summary><span class="q"><span class="qn">32</span>Should I use EDISCO instead of LKH-3 or HGS?</span>
+      <span class="gist">单个实例、时间充裕：LKH-3 / HGS 仍是金标准（也是我们的标签来源）。大量相似实例要快速求解时才有优势：TSP-500 0.28 s 对 LKH-3 4.64 s。</span></summary>
+    <div class="a">
+      <p>For a single instance with time to spare, LKH-3 and HGS are still the gold standard, and they also provide our training labels. Learned solvers are useful when you solve many similar instances fast. EDISCO gets 0.018% on TSP-500 in 0.28 s against 4.64 s for LKH-3, and 1.70% on CVRP-500 in 0.50 s against 240 s for HGS. At CVRP-1000 and 2000 the partition pipeline also beats default LKH-3 by 7.5% to 7.7%.</p>
+    </div>
+  </details>
+
+  <!-- ---------------- LIMITS ---------------- -->
+  <details class="qa" data-cat="limits">
+    <summary><span class="q"><span class="qn">33</span>★ What are the limitations?</span>
+      <span class="gist">只适用于欧氏问题。非对称和真实路网不在保证范围内。需要求解器标签。规模之间没有理论保证。TSP-1000 上 NEE 比贪心 + 2-opt 慢。</span></summary>
+    <div class="a">
+      <p><b>1.</b> The guarantee is for Euclidean problems like TSP, CVRP and Steiner trees. For graph problems like MIS or Max-Cut the answer depends on topology, not coordinates, so E(2) adds nothing.<br>
+         <b>2.</b> Asymmetric routing and real road networks are outside the guarantee.<br>
+         <b>3.</b> It's trained with supervision on solver labels, although it's robust to fewer and noisier labels.<br>
+         <b>4.</b> There's no formal guarantee across problem sizes, only empirical generalization.<br>
+         <b>5.</b> At TSP-1000, NEE gives the same gap as greedy plus 2-opt but is slower.</p>
+      <p class="src">Paper: Section 5.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="limits">
+    <summary><span class="q"><span class="qn">34</span>What about real road networks or asymmetric costs?</span>
+      <span class="gist">未来工作：方向性编码器（MatNet、GREAT），或用 Finsler 多维尺度法把非对称代价嵌入成坐标，再研究哪些对称性还成立。</span></summary>
+    <div class="a">
+      <p>That's future work. Real road costs aren't Euclidean and can be asymmetric. Options include directional encoders such as MatNet and GREAT, or learning coordinates for asymmetric costs, for example with Finsler multidimensional scaling, and then studying which symmetries survive. Closing the gap between synthetic and real data is the main open problem.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="limits">
+    <summary><span class="q"><span class="qn">35</span>Does it extend to 3D problems?</span>
+      <span class="gist">EGNN 对任意维度 E(n) 都成立，所以原则上能直接用到 3D，但我们只做了 2D。</span></summary>
+    <div class="a">
+      <p>In principle yes. The EGNN is defined for E(n), and distances and relative vectors behave the same way in any dimension. We've only evaluated 2D problems, so I'd say it's a natural extension we haven't tested.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="limits">
+    <summary><span class="q"><span class="qn">36</span>★ What if edges carry weights or vectors?</span>
+      <span class="gist">在 E(2) 下不变的权重直接加进边特征就行。带方向的向量：能用模长、内积等不变量无损表示就不用改，否则要加等变的边通道。</span></summary>
+    <div class="a">
+      <p>Our edge features are already 64 invariant scalar channels. <b>Weights</b> that don't change under E(2) can simply be added as extra edge inputs, and the invariance argument is unchanged.</p>
+      <p><b>Vector-valued edges</b>, like wind or flow directions, transform under E(2). If invariant quantities such as norms and inner products capture everything the task needs, the current design is enough. If the direction itself matters, we'd need equivariant edge channels.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="limits">
+    <summary><span class="q"><span class="qn">37</span>Do you need optimal labels? Could you train with reinforcement learning?</span>
+      <span class="gist">需要求解器标签，和 DIFUSCO、T2T 一样。数据效率高正是为了降低标签成本。强化学习或自我改进训练还没试过。</span></summary>
+    <div class="a">
+      <p>Yes, it's supervised on solver labels, like DIFUSCO and T2T. Label cost is real at large sizes, which is one reason data efficiency matters. We use 33% to 50% of the data, and even 10% of the TSP-50 labels keeps the gap below 0.07%. Combining the invariant model with reinforcement learning or self-improvement training could remove the need for labels, but we haven't tried it.</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="limits">
+    <summary><span class="q"><span class="qn">38</span>Is the code available?</span>
+      <span class="gist">代码公开在 GitHub，海报上有二维码。仓库里目前没有训练好的模型，需要的话请对方发邮件。</span></summary>
+    <div class="a">
+      <p>Yes. The training and inference code is at <b>github.com/ValleyC/EDISCO</b>, and the paper is at <b>arxiv.org/abs/2610.04953</b>. Both QR codes are on the poster. Trained checkpoints aren't in the repository yet, so if you need one, please email me.</p>
+    </div>
+  </details>
+
+  </div>
+  <p class="empty" id="empty">没有匹配的问题 No matching question.</p>
+</section>
+
+<!-- ============================================================ NUMBERS -->
+<section class="panel" id="numbers" role="tabpanel">
+  <p class="muted" style="font-size:.85em;margin-top:0">所有数字都来自论文正式版。Gap 越低越好。时间是单个实例、batch 1、单线程。</p>
+
+  <h2>TSP (vs. Concorde / LKH-3)</h2>
+  <div class="big3">
+    <div class="kpi"><div class="k">TSP-100</div><div class="v">0.000%</div><div class="t">0.075 s</div></div>
+    <div class="kpi"><div class="k">TSP-500</div><div class="v">0.018%</div><div class="t">0.28 s</div></div>
+    <div class="kpi"><div class="k">TSP-1000</div><div class="v">0.52%</div><div class="t">1.28 s</div></div>
+    <div class="kpi"><div class="k">TSP-10000</div><div class="v">1.42%</div><div class="t">26 s</div></div>
+  </div>
+  <div class="card tw"><table>
+    <tr><th>TSP-500 / 1000</th><th class="r">Gap 500</th><th class="r">Time</th><th class="r">Gap 1000</th><th class="r">Time</th></tr>
+    <tr class="me"><td>EDISCO</td><td class="r">0.018%</td><td class="r">0.28 s</td><td class="r">0.52%</td><td class="r">1.28 s</td></tr>
+    <tr><td>GenSCO</td><td class="r">0.023%</td><td class="r">1.10 s</td><td class="r">0.559%</td><td class="r">3.50 s</td></tr>
+    <tr><td>NEXCO</td><td class="r">0.28%</td><td class="r">0.33 s</td><td class="r">0.63%</td><td class="r">1.31 s</td></tr>
+    <tr><td>StruDiCO</td><td class="r">0.326%</td><td class="r">0.674 s</td><td class="r">0.535%</td><td class="r">2.614 s</td></tr>
+    <tr><td>CADO</td><td class="r">0.24%</td><td class="r">2.50 s</td><td class="r">0.69%</td><td class="r">8.50 s</td></tr>
+    <tr><td>Fast-T2T</td><td class="r">0.39%</td><td class="r">1.39 s</td><td class="r">0.58%</td><td class="r">5.78 s</td></tr>
+    <tr><td>COExpander</td><td class="r">0.49%</td><td class="r">0.61 s</td><td class="r">0.95%</td><td class="r">2.26 s</td></tr>
+    <tr><td>T2T</td><td class="r">0.78%</td><td class="r">3.05 s</td><td class="r">1.25%</td><td class="r">9.23 s</td></tr>
+    <tr><td>DIFUSCO</td><td class="r">1.55%</td><td class="r">1.43 s</td><td class="r">1.86%</td><td class="r">5.04 s</td></tr>
+    <tr><td>LKH-3 (reference)</td><td class="r">0.00%</td><td class="r">4.64 s</td><td class="r">0.00%</td><td class="r">17.54 s</td></tr>
+  </table></div>
+  <p class="src">TSP-10000: EDISCO 1.42% in 26 s, COExpander 1.45% in 29.49 s, Fast-T2T 1.60%, DIFUSCO 3.10%. Cross-size: the TSP-1000 model is within 4.3% at every other size.</p>
+
+  <h2>Symmetry evidence (§2)</h2>
+  <div class="card tw"><table>
+    <tr><th>Encoder</th><th class="r">Max ΔP</th><th class="r">TSP-500</th><th class="r">TSP-1000</th></tr>
+    <tr class="me"><td>EDISCO (built in)</td><td class="r">1.2×10⁻⁷</td><td class="r">2.10%</td><td class="r">3.05%</td></tr>
+    <tr><td>Non-equivariant GNN</td><td class="r">9.4×10⁻²</td><td class="r">5.95%</td><td class="r">7.85%</td></tr>
+    <tr><td>+ E(2) augmentation</td><td class="r">1.7×10⁻²</td><td class="r">4.10%</td><td class="r">5.45%</td></tr>
+    <tr><td>+ Sym-NCO loss</td><td class="r">–</td><td class="r">4.85%</td><td class="r">6.55%</td></tr>
+  </table></div>
+  <p class="src">Gaps with greedy decoding, same model size. ΔP is on TSP-100, 1,280 instances × 16 random transforms.</p>
+
+  <h2>Decoder and sampler</h2>
+  <div class="card tw"><table>
+    <tr><th>Decoder</th><th class="r">TSP-500</th><th class="r">Time</th><th class="r">TSP-1000</th><th class="r">Time</th></tr>
+    <tr><td>Greedy</td><td class="r">2.10%</td><td class="r">0.11 s</td><td class="r">3.05%</td><td class="r">0.31 s</td></tr>
+    <tr><td>Greedy + 2-opt</td><td class="r">0.18%</td><td class="r">0.19 s</td><td class="r">0.52%</td><td class="r">0.37 s</td></tr>
+    <tr class="me"><td>NEE</td><td class="r">0.018%</td><td class="r">0.28 s</td><td class="r">0.52%</td><td class="r">1.28 s</td></tr>
+  </table></div>
+  <div class="card tw"><table>
+    <tr><th>Sampler (TSP-500, greedy)</th><th class="r">Steps</th><th class="r">Gap</th><th class="r">Time</th></tr>
+    <tr class="me"><td>EDISCO DEIS-2</td><td class="r">5</td><td class="r">2.10%</td><td class="r">0.11 s</td></tr>
+    <tr><td>EDISCO DEIS-2</td><td class="r">10</td><td class="r">1.99%</td><td class="r">0.20 s</td></tr>
+    <tr><td>EDISCO PNDM</td><td class="r">50</td><td class="r">1.95%</td><td class="r">1.03 s</td></tr>
+    <tr><td>EDISCO PNDM</td><td class="r">5</td><td class="r">5.29%</td><td class="r">0.11 s</td></tr>
+    <tr><td>T2T</td><td class="r">20</td><td class="r">5.09%</td><td class="r">2.30 s</td></tr>
+    <tr><td>DIFUSCO</td><td class="r">120</td><td class="r">9.41%</td><td class="r">2.67 s</td></tr>
+  </table></div>
+  <p class="src">Contribution split: EGNN about 65%, NEE about 35% (TSP-500: 64.9 / 35.1, TSP-1000: 65.5 / 34.5).</p>
+
+  <h2>CVRP (vs. HGS-CVRP)</h2>
+  <div class="card tw"><table>
+    <tr><th>Size</th><th class="r">EDISCO</th><th class="r">Time</th><th class="r">Next best</th></tr>
+    <tr><td>CVRP-50</td><td class="r"><b>0.29%</b></td><td class="r">0.06 s</td><td class="r">StruDiCO 0.39%</td></tr>
+    <tr><td>CVRP-100</td><td class="r"><b>0.26%</b></td><td class="r">0.10 s</td><td class="r">StruDiCO 0.32%</td></tr>
+    <tr><td>CVRP-200</td><td class="r"><b>0.41%</b></td><td class="r">0.20 s</td><td class="r">StruDiCO 0.46%</td></tr>
+    <tr><td>CVRP-500</td><td class="r"><b>1.70%</b></td><td class="r">0.50 s</td><td class="r">COExpander 5.34%</td></tr>
+    <tr><td>CVRP-1000 *</td><td class="r"><b>−7.50%</b></td><td class="r">1.2 s</td><td class="r">UDC −7.33%, 43 s</td></tr>
+    <tr><td>CVRP-2000 *</td><td class="r"><b>−7.70%</b></td><td class="r">3.0 s</td><td class="r">UDC −7.53%, 77 s</td></tr>
+  </table></div>
+  <p class="src">* vs. LKH-3 (default). k-means partition instead of diffusion: −4.09% / −4.70%. HGS-CVRP takes 240 s at CVRP-500.</p>
+
+  <h2>Robustness</h2>
+  <div class="card tw"><table>
+    <tr><th>Spatial shift (TSP-100)</th><th class="r">Avg det.</th><th class="r">Avg gap</th></tr>
+    <tr class="me"><td>EDISCO</td><td class="r">4%</td><td class="r">0.04%</td></tr>
+    <tr><td>GLOP</td><td class="r">15%</td><td class="r">0.10%</td></tr>
+    <tr><td>AMDKD+EAS</td><td class="r">25%</td><td class="r">0.09%</td></tr>
+    <tr><td>DIFUSCO</td><td class="r">133%</td><td class="r">2.02%</td></tr>
+    <tr><td>T2T</td><td class="r">687%</td><td class="r">1.11%</td></tr>
+    <tr><td>Fast-T2T</td><td class="r">1961%</td><td class="r">0.94%</td></tr>
+  </table></div>
+  <div class="card tw"><table>
+    <tr><th>Capacity shift (CVRP-100, Q = 10 to 500)</th><th class="r">Gap range</th></tr>
+    <tr class="me"><td>EDISCO, one conditioned model</td><td class="r">0.26–0.78%</td></tr>
+    <tr><td>EDISCO specialists, one per Q (upper bound)</td><td class="r">0.26–0.52%</td></tr>
+    <tr><td>Multi-expert (Luo et al.)</td><td class="r">0.61–1.12%</td></tr>
+    <tr><td>CaR</td><td class="r">0.78–1.39%</td></tr>
+    <tr><td>StruDiCO, trained at Q = 50</td><td class="r">0.32–6.21%</td></tr>
+  </table></div>
+
+  <h2>Data, TSPLIB, Steiner</h2>
+  <div class="card tw"><table>
+    <tr><th>Training data</th><th class="r">EDISCO</th><th class="r">DIFUSCO / T2T</th></tr>
+    <tr><td>TSP-50 / 100</td><td class="r">500K</td><td class="r">1.5M</td></tr>
+    <tr><td>TSP-500</td><td class="r">60K</td><td class="r">128K</td></tr>
+    <tr><td>TSP-1000</td><td class="r">30K</td><td class="r">64K</td></tr>
+    <tr><td>TSP-10000</td><td class="r">3K</td><td class="r">6.4K</td></tr>
+  </table></div>
+  <ul class="tight" style="font-size:.9em">
+    <li>10% of TSP-50 data: below 0.07% (DIFUSCO 2.8%, T2T 2.1%).</li>
+    <li>Farthest-insertion labels (7.5% gap): 0.82% (DIFUSCO 2.75%, T2T 1.35%).</li>
+    <li>TSPLIB mean over 29 instances: <b>0.039%</b>. GenSCO 0.060%, NEXCO 0.09%, T2T 0.133%, COExpander 0.207%, Fast-T2T 0.28%, DIFUSCO 0.320%.</li>
+    <li>Steiner 10 / 20 / 50, PNDM-50: <b>1.53 / 1.38 / 1.56%</b>. Fast-T2T 2.29 / 2.20 / 2.25%.</li>
+  </ul>
+
+  <h2>Model and setup</h2>
+  <ul class="tight" style="font-size:.9em">
+    <li>12 EGNN layers, hidden 256, node and edge dims 64, about <b>5.5M parameters</b> (DIFUSCO and T2T: 5.3M).</li>
+    <li>Noise schedule β(t) linear from 0.1 to 1.5. Loss weight (1 − √t). AdamW, lr 2×10⁻⁴.</li>
+    <li>Dense graph up to 100 nodes. kNN with k = 50 (TSP-500) or 100 (TSP-1000 and 10000).</li>
+    <li>Coordinate update α = 0.1, temperature τ = 10.</li>
+    <li>Hardware: one RTX A6000 (48 GB), dual Xeon Gold 5218R. 5 seeds, ±0.03 points.</li>
+    <li>Quotient dimension 2n − 3 (two translations and one rotation are removed, reflections are discrete).</li>
+  </ul>
+</section>
+
+<!-- ============================================================ POSTER -->
+<section class="panel" id="poster" role="tabpanel">
+  <figure>
+    <a href="img/poster_full.jpg" target="_blank" rel="noopener"><img src="img/poster_2400.jpg" alt="EDISCO poster, 12 numbered sections" loading="lazy" width="2400" height="1543"></a>
+    <figcaption>点图片打开高清大图，可以双指放大。Tap for the full-resolution image.</figcaption>
+  </figure>
+  <h2>海报编号对照 Section map</h2>
+  <ol class="map">
+    <li>Routing is symmetric</li>
+    <li>Learned or built-in symmetry?</li>
+    <li>Contributions</li>
+    <li>From random edges to a tour</li>
+    <li>How EDISCO works</li>
+    <li>TSP: best gap, fastest</li>
+    <li>CVRP: lowest gap at every size</li>
+    <li>Scaling up</li>
+    <li>Data-efficient by design</li>
+    <li>Robust to spatial shift</li>
+    <li>Robust to capacity shift</li>
+    <li>Real-world TSP library (TSPLIB)</li>
+  </ol>
+  <p class="muted" style="font-size:.88em">右下角绿色框是 Conclusion。第 3 节一般不用念，被问到"贡献是什么"时指给对方看。</p>
+</section>
+</main>
+
+<footer>
+  EDISCO: Equivariant Discrete Diffusion for Euclidean Combinatorial Optimization · Ruogu Chen, Jie Han · University of Alberta ·
+  <a href="https://arxiv.org/abs/2610.04953">arXiv</a> · <a href="https://github.com/ValleyC/EDISCO">Code</a>
+</footer>
+<button class="top" id="topBtn" type="button" aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+  function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+  // tabs
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function show(id){
+    if(!document.getElementById(id)) id='script';
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===id?'true':'false')});
+    [].forEach.call(document.querySelectorAll('.panel'),function(p){p.classList.toggle('on',p.id===id)});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    show(t.dataset.tab); history.replaceState(null,'','#'+t.dataset.tab); window.scrollTo(0,0);
+  })});
+  show((location.hash||'#script').slice(1));
+
+  // script length
+  var vbtn=[].slice.call(document.querySelectorAll('.seg button'));
+  function ver(v){
+    vbtn.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.ver===v?'true':'false')});
+    [].forEach.call(document.querySelectorAll('.ver'),function(d){d.classList.toggle('on',d.id===v)});
+    store('edisco-ver',v);
+  }
+  vbtn.forEach(function(b){b.addEventListener('click',function(){ver(b.dataset.ver)})});
+  var sv=load('edisco-ver'); if(sv&&document.getElementById(sv)) ver(sv);
+
+  // text size
+  var big=document.getElementById('bigBtn');
+  function setBig(on){document.body.classList.toggle('big',on);big.setAttribute('aria-pressed',on?'true':'false');store('edisco-big',on?'1':'0')}
+  big.addEventListener('click',function(){setBig(!document.body.classList.contains('big'))});
+  if(load('edisco-big')==='1') setBig(true);
+
+  // theme
+  var root=document.documentElement;
+  var th=load('edisco-theme'); if(th) root.setAttribute('data-theme',th);
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')?root.getAttribute('data-theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next); store('edisco-theme',next);
+  });
+
+  // Q&A filter
+  var items=[].slice.call(document.querySelectorAll('details.qa'));
+  items.forEach(function(d){d._q=d.querySelector('.q').innerHTML;d._g=d.querySelector('.gist').innerHTML;d._t=d.textContent.toLowerCase()});
+  var input=document.getElementById('q'), cat='all', empty=document.getElementById('empty');
+  function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+  function hl(html,term){
+    if(!term) return html;
+    var re=new RegExp('('+esc(term)+')','gi');
+    return html.split(/(<[^>]+>)/).map(function(p){return p.charAt(0)==='<'?p:p.replace(re,'<mark>$1</mark>')}).join('');
+  }
+  function filter(){
+    var term=input.value.trim().toLowerCase(), n=0;
+    items.forEach(function(d){
+      var ok=(cat==='all'||d.dataset.cat===cat)&&(!term||d._t.indexOf(term)>=0);
+      d.style.display=ok?'':'none'; if(ok) n++;
+      d.querySelector('.q').innerHTML=hl(d._q,term); d.querySelector('.gist').innerHTML=hl(d._g,term);
+    });
+    empty.style.display=n?'none':'block';
+  }
+  input.addEventListener('input',filter);
+  [].forEach.call(document.querySelectorAll('.chip[data-cat]'),function(c){c.addEventListener('click',function(){
+    cat=c.dataset.cat;
+    [].forEach.call(document.querySelectorAll('.chip[data-cat]'),function(x){x.setAttribute('aria-pressed',x===c?'true':'false')});
+    filter();
+  })});
+  var tAll=document.getElementById('toggleAll');
+  tAll.addEventListener('click',function(){
+    var vis=items.filter(function(d){return d.style.display!=='none'});
+    var open=vis.some(function(d){return !d.open});
+    vis.forEach(function(d){d.open=open}); tAll.textContent=open?'全部收起':'全部展开';
+  });
+
+  // back to top
+  var top=document.getElementById('topBtn');
+  window.addEventListener('scroll',function(){top.classList.toggle('show',window.scrollY>600)},{passive:true});
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+})();
+</script>
+</body>
+</html>
