@@ -116,6 +116,9 @@ table.sym td:first-child{white-space:nowrap;font-weight:600;color:var(--green-in
 table.sym{font-size:.9em}
 .sub3{font-weight:700;color:var(--green-ink);margin:16px 0 4px}
 .ctt td:first-child{white-space:nowrap}
+#syms table.sym,#syms table.sym tbody,#syms table.sym tr,#syms table.sym td{display:block}
+#syms table.sym td:first-child{border:0;padding:8px 0 0;font-size:1.05em}
+#syms table.sym td:last-child{padding:2px 0 8px}
 .ex{background:var(--goldtint);border-radius:8px;padding:8px 11px;margin:10px 0;font-size:.93em}
 .ex .lab{background:var(--gold);color:#1D2520}
 .warn{border-left:3px solid var(--gold);padding:4px 0 4px 10px;margin:10px 0;font-size:.93em}
@@ -399,7 +402,74 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </div>
 
   <h2 id="f0" class="step">第三部分 海报第 5 节公式逐条讲 Formulas</h2>
-  <p class="zh">顺序和海报一样：先看流程图，再看 A、B、C 三张卡片。每个公式都按"原式、每个符号、直观意思、例子、怎么说"来讲。数字都按论文的设置算出来。</p>
+  <p class="zh">先看下面的符号表，知道每一项是什么，再按海报顺序看流程图和 A、B、C 三张卡片。数字都按论文的设置算出来。</p>
+
+  <div class="card step" id="syms">
+    <h3><span class="sn">≡</span><span>符号表：每一项是什么 <span class="en">Every symbol</span></span></h3>
+    <p class="warn" style="margin-top:0"><b>五对容易混淆的符号</b>：β(t) 是加噪速度，β<sub>ℓ</sub> 是 FiLM 平移量。Q(t) 是速率矩阵，Q 是车辆容量。e<sup>…</sup> 是自然常数，e<sub>ij</sub> 是边特征。d<sub>ij</sub> 是距离，d<sub>i</sub> 是需求。P( · | · ) 是转移概率，P<sub>ij</sub> 是网络给出的边概率。另外 x<sub>i</sub> 是坐标，x<sub>t</sub> 是一条边的状态。</p>
+    <p class="sub3">流程图和 A 卡（加噪）</p>
+    <table class="sym">
+      <tr><td>t</td><td>扩散时间，0 到 1 之间的一个数。t = 0 是干净的路线，t 越大越乱。它不是真实的秒数，只是"加了多少噪声"的刻度。</td></tr>
+      <tr><td>s</td><td>比 t 更早的时刻（s &lt; t），也就是更干净的一侧。采样从 t = 1 往 0 走，每一步从 t 走到 s。</td></tr>
+      <tr><td>{c<sub>i</sub>}</td><td>所有城市的坐标，c<sub>i</sub> 是城市 i 的 (x, y)。</td></tr>
+      <tr><td>X<sub>0</sub></td><td>干净的解，n×n 的 0/1 矩阵，X<sub>0,ij</sub> = 1 表示城市 i 和 j 之间的边在路线里。训练时它来自数据集里的最优路线。</td></tr>
+      <tr><td>X<sub>t</sub></td><td>时刻 t 的带噪版本，也是 n×n 的 0/1 矩阵。X<sub>t,ij</sub> 是其中边 (i, j) 那一格。</td></tr>
+      <tr><td>噪声</td><td>就是<b>随机翻转边</b>：本来在路线里的边被翻成 0，本来不在的被翻成 1。</td></tr>
+      <tr><td>β(t)</td><td><b>不是噪声本身，而是加噪的速度</b>（翻转速率）。时刻 t 附近，每过一小段时间 dt，一条边被翻转的概率是 β(t)·dt。它是人为设定的，从 0.1 线性涨到 1.5，不需要学习。</td></tr>
+      <tr><td>B(t)</td><td>从 0 到 t 累积的加噪量，B(t) = ∫<sub>0</sub><sup>t</sup> β(u) du = 0.1t + 0.7t²。β 像速度，B 像走过的路程。u 只是积分用的临时变量。</td></tr>
+      <tr><td>e<sup>−2B(t)</sup></td><td>e 是自然常数 2.718。这一项在 1 和 0 之间，表示边还"记得"原来值的程度。t = 0 时是 1，t = 1 时是 0.20。</td></tr>
+      <tr><td>Q(t)</td><td>速率矩阵，2×2，把 β(t) 写成矩阵：第 a 行第 b 列是"从状态 a 跳到状态 b"的速率。</td></tr>
+      <tr><td>𝟙, 𝟙𝟙<sup>⊤</sup>, I, 2</td><td>𝟙 是全 1 向量，𝟙𝟙<sup>⊤</sup> 是 2×2 的全 1 矩阵，I 是单位矩阵，2 是每条边的状态数（0 和 1）。</td></tr>
+      <tr><td>a, b</td><td>边的取值 0 或 1。a 是干净时的值，b 是时刻 t 的值。</td></tr>
+      <tr><td>δ<sub>ab</sub></td><td>a = b 时等于 1，否则等于 0。用来把"没翻"和"翻了"两种情况写进同一个公式。</td></tr>
+      <tr><td>P( · | · )</td><td>转移概率。竖线读作"已知"。P(X<sub>t</sub> = b | X<sub>0</sub> = a) 是"干净值为 a 的边，到时刻 t 变成 b 的概率"。</td></tr>
+      <tr><td>p̂<sub>θ</sub>(X<sub>0</sub> | X<sub>t</sub>)</td><td>网络的输出：看到带噪的 X<sub>t</sub> 和城市坐标后，对每条边"在干净路线里"的概率判断。帽子表示预测值，θ 是网络的全部参数。</td></tr>
+      <tr><td>score network</td><td>就是这个去噪网络（EGNN）。名字沿用自连续扩散，它实际做的是预测干净的边。</td></tr>
+      <tr><td>CE</td><td>交叉熵，衡量预测概率和真实 0/1 的差距，越小越好。</td></tr>
+      <tr><td>1 − √t</td><td>损失的权重，t = 0 时为 1，t = 1 时为 0。让模型更重视噪声小的时刻。</td></tr>
+      <tr><td>T = 5</td><td>采样的步数。</td></tr>
+    </table>
+    <p class="sub3">B 卡（网络 EGNN）</p>
+    <table class="sym">
+      <tr><td>i, j</td><td>城市编号。</td></tr>
+      <tr><td>h<sub>i</sub></td><td>城市 i 的特征向量，64 个数，是网络对"这个城市"的内部描述。开始时所有城市都一样，之后靠消息逐层区分开。</td></tr>
+      <tr><td>e<sub>ij</sub></td><td>边 (i, j) 的特征向量，64 个数，开始时由带噪边 X<sub>t,ij</sub> 变换得到。<b>和 e<sup>−2B</sup> 里的自然常数 e 无关。</b></td></tr>
+      <tr><td>x<sub>i</sub></td><td>网络内部城市 i 的坐标，2 个数。开始时等于 c<sub>i</sub>，每层更新一次。<b>和 C 卡里表示边状态的 x<sub>t</sub>、x<sub>s</sub> 无关。</b></td></tr>
+      <tr><td>‖x<sub>i</sub> − x<sub>j</sub>‖</td><td>两点之间的距离。‖ ‖ 表示向量的长度。</td></tr>
+      <tr><td>MLP</td><td>多层感知机，一个小的神经网络，参数是训练出来的。</td></tr>
+      <tr><td>m<sub>ij</sub></td><td>城市 j 传给城市 i 的消息，一个向量。</td></tr>
+      <tr><td>Δx<sub>i</sub></td><td>这一层给坐标 x<sub>i</sub> 的改动量。</td></tr>
+      <tr><td>α</td><td>步长，固定为 0.1，控制坐标每层最多动多少。</td></tr>
+      <tr><td>Σ<sub>j≠i</sub></td><td>对除 i 以外的城市求和。稀疏图里只对 k 个最近邻求和。</td></tr>
+      <tr><td>w<sub>ij</sub></td><td>一个 −1 到 1 之间的数，由消息算出，w<sub>ij</sub> = tanh(MLP<sub>c</sub>(m<sub>ij</sub>)/τ)。正的把 i 往 j 拉，负的推开。</td></tr>
+      <tr><td>τ</td><td>温度，固定为 10，防止 tanh 一下子饱和。</td></tr>
+      <tr><td>ε</td><td>一个很小的数，防止除以 0。</td></tr>
+      <tr><td>(x<sub>j</sub> − x<sub>i</sub>) / ‖x<sub>j</sub> − x<sub>i</sub>‖</td><td>从 i 指向 j 的单位向量，只有方向，长度为 1。</td></tr>
+      <tr><td>n, 2n − 3</td><td>n 是城市数。2n − 3 是去掉平移和旋转后剩下的自由度，见第一部分第 6 步。</td></tr>
+    </table>
+    <p class="sub3">C 卡（采样、解码、容量）</p>
+    <table class="sym">
+      <tr><td>x<sub>t</sub>, x<sub>s</sub>, x<sub>0</sub></td><td><b>单独一条边</b>在时刻 t、s、0 的值（0 或 1）。就是 X<sub>t,ij</sub> 等的简写。</td></tr>
+      <tr><td>q(x<sub>s</sub> | x<sub>t</sub>, p̃)</td><td>采样用的分布：已知这条边现在是 x<sub>t</sub>、网络的判断是 p̃，它在更早时刻 s 取 0 或 1 的概率。按这个概率抽一次，就得到 x<sub>s</sub>。</td></tr>
+      <tr><td>Σ<sub>x<sub>0</sub></sub></td><td>对干净值的两种可能 x<sub>0</sub> = 0 和 x<sub>0</sub> = 1 求和。</td></tr>
+      <tr><td>p̃(x<sub>0</sub> | x<sub>t</sub>)</td><td>平滑后的网络预测：把最近两步的预测按 1.5 和 −0.5 组合，再截断到 [0, 1]。</td></tr>
+      <tr><td>DEIS</td><td>这个多步采样方法的名字（Diffusion Exponential Integrator Sampler），这里指上面的两步组合。</td></tr>
+      <tr><td>P<sub>ij</sub></td><td>最后一步网络给出的"边 i→j 在路线里"的概率。<b>和 A 卡的转移概率 P( · | · ) 不是一个东西。</b></td></tr>
+      <tr><td>P<sub>ji</sub></td><td>反方向 j→i 的概率，和 P<sub>ij</sub> 取平均就是无向边的概率。</td></tr>
+      <tr><td>d<sub>ij</sub></td><td>城市 i 和 j 之间的距离，就是 ‖c<sub>i</sub> − c<sub>j</sub>‖。</td></tr>
+      <tr><td>r<sub>ij</sub></td><td>NEE 给边 (i, j) 的排序分数，越大越先考虑。</td></tr>
+      <tr><td>d<sub>i</sub></td><td>CVRP 里顾客 i 的需求量（要送多少货）。<b>只有一个下标，和距离 d<sub>ij</sub> 不同。</b></td></tr>
+      <tr><td>Q</td><td>CVRP 里一辆车的容量。<b>和速率矩阵 Q(t) 无关，后者带 (t)。</b></td></tr>
+      <tr><td>Q<sub>default</sub></td><td>训练时默认使用的车辆容量。</td></tr>
+      <tr><td>λ</td><td>λ = Q / Q<sub>default</sub>，当前容量是默认容量的几倍。</td></tr>
+      <tr><td>Σ<sub>i</sub> d<sub>i</sub>/Q</td><td>总需求能装满几车，大约是至少需要几条路线。</td></tr>
+      <tr><td>z<sub>c</sub></td><td>把 [log λ, Σ<sub>i</sub> d<sub>i</sub>/Q] 送进小 MLP 得到的向量，代表"这次的容量情况"。</td></tr>
+      <tr><td>ℓ</td><td>网络的层号，1 到 12。</td></tr>
+      <tr><td>γ<sub>ℓ</sub>, β<sub>ℓ</sub></td><td>FiLM 的缩放向量和平移向量，由 z<sub>c</sub> 算出，每层一组。<b>β<sub>ℓ</sub> 和加噪速率 β(t) 无关，只是同一个字母。</b></td></tr>
+      <tr><td>⊙</td><td>逐元素相乘，两个向量对应位置相乘。</td></tr>
+      <tr><td>m̃<sub>ij</sub></td><td>被容量信息缩放和平移之后的消息。</td></tr>
+    </table>
+  </div>
 
   <div class="card step" id="f1">
     <h3><span class="sn">0</span><span>流程图 <span class="en">The loop at the top</span></span></h3>
