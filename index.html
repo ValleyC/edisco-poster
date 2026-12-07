@@ -112,6 +112,14 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 .top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;
   border:0;background:var(--green);color:var(--bg);font-size:1.2em;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:none}
 .top.show{display:block}
+table.sym td:first-child{white-space:nowrap;font-weight:600;color:var(--green-ink);padding-right:10px}
+table.sym{font-size:.9em}
+.sub3{font-weight:700;color:var(--green-ink);margin:16px 0 4px}
+.ctt td:first-child{white-space:nowrap}
+.ex{background:var(--goldtint);border-radius:8px;padding:8px 11px;margin:10px 0;font-size:.93em}
+.ex .lab{background:var(--gold);color:#1D2520}
+.warn{border-left:3px solid var(--gold);padding:4px 0 4px 10px;margin:10px 0;font-size:.93em}
+
 .chain{counter-reset:c;list-style:none;padding:0;margin:10px 0 4px}
 .chain li{position:relative;padding:5px 0 9px 36px}
 .chain li::before{counter-increment:c;content:counter(c);position:absolute;left:0;top:5px;width:25px;height:25px;border-radius:50%;
@@ -123,7 +131,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 .sn{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
   background:var(--green);color:var(--bg);font-size:.8em}
 .step h3 .en{font-weight:500;color:var(--muted);font-size:.85em}
-.eq{text-align:center;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.12em;margin:8px 0;
+.eq .nw{white-space:nowrap}
+.eq{text-align:center;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.05em;line-height:1.7;margin:8px 0;
   background:var(--tint);border-radius:8px;padding:6px 8px}
 .how{background:var(--tint);border-radius:8px;padding:8px 11px;margin:12px 0 0;font-size:.95em}
 .so{margin:10px 0 0;color:var(--muted);font-size:.92em}
@@ -195,6 +204,10 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
       <li><a href="#k8" data-jump><b>回报。</b>数值上精确，数据更少，分布偏移下更稳。</a></li>
     </ol>
     <p class="how" style="margin-top:4px"><span class="lab">一口气说完</span>"The problem is symmetric, so the solver should be invariant. Instead of learning that from rotated copies, we build it into an equivariant network, and we keep it through every stage of the diffusion."</p>
+  </div>
+
+  <div class="card tint">
+    <p style="margin:0"><b>本页四个部分</b>：第一部分对称性（上面 8 步），第二部分扩散流程，<a href="#f0" data-jump>第三部分海报第 5 节公式逐条讲</a>，<a href="#ct" data-jump>第四部分连续时间和离散时间</a>，最后是术语表。</p>
   </div>
 
   <h2>第一部分 对称性 Symmetry</h2>
@@ -385,6 +398,172 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
     <p class="how"><span class="lab">怎么说</span>"Each edge is a yes-or-no variable. We start from random edges. At each of five steps the network predicts the clean edges, and we sample the next state from the exact posterior of the chain. Then native edge expansion builds a feasible tour."</p>
   </div>
 
+  <h2 id="f0" class="step">第三部分 海报第 5 节公式逐条讲 Formulas</h2>
+  <p class="zh">顺序和海报一样：先看流程图，再看 A、B、C 三张卡片。每个公式都按"原式、每个符号、直观意思、例子、怎么说"来讲。数字都按论文的设置算出来。</p>
+
+  <div class="card step" id="f1">
+    <h3><span class="sn">0</span><span>流程图 <span class="en">The loop at the top</span></span></h3>
+    <p class="eq"><span class="nw">{c<sub>i</sub>}, X<sub>t</sub> → 网络 → p̂<sub>θ</sub>(X<sub>0</sub> | X<sub>t</sub>)</span><br><span class="nw">→ 精确后验 X<sub>t</sub> → X<sub>s</sub></span><br><span class="nw">→ 重复 5 次 → 解码器</span></p>
+    <table class="sym">
+      <tr><td>{c<sub>i</sub>}</td><td>n 个城市的坐标。</td></tr>
+      <tr><td>X<sub>t</sub></td><td>时刻 t 的带噪边矩阵，n×n，每个元素是 0 或 1。t 从 1（最乱）走到 0（干净）。</td></tr>
+      <tr><td>p̂<sub>θ</sub>(X<sub>0</sub> | X<sub>t</sub>)</td><td>网络对"干净路线里每条边在不在"的概率判断。θ 是网络参数，帽子表示这是预测值。</td></tr>
+      <tr><td>X<sub>s</sub></td><td>更早、更干净的时刻 s &lt; t 的状态。算出来以后它就成为下一轮的 X<sub>t</sub>，这就是海报上那条金色回路。</td></tr>
+    </table>
+    <p>默认的 5 步时间网格是 t = 1, 0.8, 0.6, 0.4, 0.2, 0。每一步调用网络一次，最后在 t = 0 再预测一次，把结果交给解码器，所以网络一共调用 6 次（论文表 10 的 NFE = 6）。</p>
+    <p class="zh">"score network"这个名字是从连续扩散沿用来的。在连续扩散里 score 指 ∇ log p，离散的边没有梯度可言，这里它实际做的就是预测干净的边。</p>
+    <p class="how"><span class="lab">怎么说</span>"Start from random edges. At each of five steps the network predicts the clean edges, and we sample a slightly cleaner state from the exact posterior. After the last step, a decoder turns the probabilities into a tour."</p>
+  </div>
+
+  <div class="card step" id="f2">
+    <h3><span class="sn">A</span><span>加噪：CTMC 和它的闭式解 <span class="en">Card A</span></span></h3>
+
+    <p class="sub3">公式 1 速率矩阵</p>
+    <p class="eq"><span class="nw">Q(t) = β(t) (𝟙𝟙<sup>⊤</sup> − 2I)</span><br><span class="nw">= β(t) · [[−1, 1], [1, −1]]</span></p>
+    <ul class="tight">
+      <li>一条边只有 0 和 1 两个状态，所以 Q(t) 是 2×2 的矩阵。𝟙𝟙<sup>⊤</sup> 是全 1 矩阵，减去 2I 后对角线变成 −1。论文写作 𝟙𝟙<sup>⊤</sup> − KI，K = 2 是状态数。</li>
+      <li><b>非对角元 β(t) 是翻转速率</b>：在很短的时间 dt 里，一条边从 0 变 1 或从 1 变 0 的概率是 β(t)·dt。</li>
+      <li>对角元 −β(t) 只是让每一行加起来等于 0，保证概率总和不变。</li>
+      <li>β(t) = 0.1 + 1.4 t，从 0.1 线性涨到 1.5。t 越大，翻得越快。</li>
+    </ul>
+
+    <p class="sub3">公式 2 任意时刻的闭式转移概率</p>
+    <p class="eq"><span class="nw">P(X<sub>t,ij</sub> = b | X<sub>0,ij</sub> = a)</span><br><span class="nw">= ½ + (δ<sub>ab</sub> − ½) · e<sup>−2B(t)</sup></span></p>
+    <p class="eq"><span class="nw">B(t) = ∫<sub>0</sub><sup>t</sup> β(u) du = 0.1t + 0.7t²</span></p>
+    <ul class="tight">
+      <li>a 是这条边的干净值，b 是时刻 t 的值。δ<sub>ab</sub> 在 a = b（没翻）时为 1，否则为 0。</li>
+      <li>所以 P(没翻) = ½ + ½e<sup>−2B(t)</sup>，P(翻了) = ½ − ½e<sup>−2B(t)</sup>。B(t) 是到 t 为止累积的"噪声量"。</li>
+      <li><b>一行推导</b>：令 D = P(没翻) − P(翻了)。每过 dt 有 β dt 的概率翻转，翻转会把 D 的符号反过来，所以 D 每次乘以 (1 − 2β dt)，也就是 dD/dt = −2βD，解得 D = e<sup>−2B(t)</sup>。再用两者之和等于 1，就得到上面的式子。论文说的"Kolmogorov 前向方程有闭式解"就是这件事。</li>
+      <li><b>用处</b>：训练时随便抽一个 t，按这个概率把干净路线的每条边独立翻一下，直接得到 X<sub>t</sub>，不用一步步模拟。</li>
+    </ul>
+    <div class="card tw" style="margin:8px 0"><table>
+      <tr><th>t</th><th class="r">0</th><th class="r">0.2</th><th class="r">0.4</th><th class="r">0.6</th><th class="r">0.8</th><th class="r">1</th></tr>
+      <tr><td>B(t)</td><td class="r">0</td><td class="r">0.048</td><td class="r">0.152</td><td class="r">0.312</td><td class="r">0.528</td><td class="r">0.8</td></tr>
+      <tr><td>P(没翻)</td><td class="r">1</td><td class="r">0.954</td><td class="r">0.869</td><td class="r">0.768</td><td class="r">0.674</td><td class="r">0.601</td></tr>
+    </table></div>
+    <p class="warn"><b>心里要有数</b>：t = 1 时 P(没翻) 是 0.60，还不是完全随机的 50/50。推理却是从 50/50 的随机边开始的。论文在 Algorithm 2 前面承认了这个差别，说前几步去噪会把它吸收掉。被问到时就照这个如实说。</p>
+
+    <p class="sub3">公式 3 训练目标</p>
+    <p class="eq"><span class="nw">𝓛 = 𝔼<sub>t, X<sub>0</sub>, X<sub>t</sub></sub> [ (1 − √t) ·</span><br><span class="nw">CE( p̂<sub>θ</sub>(X<sub>0</sub> | X<sub>t</sub>), X<sub>0</sub> ) ]</span></p>
+    <ul class="tight">
+      <li>CE 是逐条边的交叉熵 −[X<sub>0</sub> log p̂ + (1 − X<sub>0</sub>) log(1 − p̂)]，对所有边求和。也就是把"这条边在不在干净路线里"当成二分类来做。</li>
+      <li>网络直接预测干净的 X<sub>0</sub>，而不是预测噪声，这叫 x₀ 参数化。</li>
+      <li>权重 1 − √t：t = 0 时是 1，t = 0.25 时是 0.5，t = 1 时是 0。噪声越小权重越大，因为低噪声时预测目标更可靠，最后几步也决定路线的细节。</li>
+    </ul>
+    <p class="how"><span class="lab">怎么说</span>"Each edge flips at a rate beta of t. Because the chain is so simple, the probability of having flipped by any time t has a closed form, so in training we corrupt the optimal tour to a random t in one shot and train the network to predict the clean edges with a weighted cross-entropy."</p>
+  </div>
+
+  <div class="card step" id="f3">
+    <h3><span class="sn">B</span><span>去噪网络 EGNN 的两个公式 <span class="en">Card B</span></span></h3>
+
+    <p class="sub3">公式 4 消息</p>
+    <p class="eq"><span class="nw">m<sub>ij</sub> = MLP( h<sub>i</sub>, h<sub>j</sub>, e<sub>ij</sub>, ‖x<sub>i</sub> − x<sub>j</sub>‖ )</span></p>
+    <table class="sym">
+      <tr><td>h<sub>i</sub></td><td>节点特征，64 维。TSP 里所有节点一开始都是同一个可学习向量，所以不带任何位置信息。</td></tr>
+      <tr><td>e<sub>ij</sub></td><td>边特征，64 维。一开始由带噪边 X<sub>t</sub> 线性变换得到，所以它知道"这条边现在是 0 还是 1"。</td></tr>
+      <tr><td>x<sub>i</sub></td><td>节点坐标，2 维。一开始等于城市坐标 c<sub>i</sub>，之后每层更新。</td></tr>
+      <tr><td>‖x<sub>i</sub> − x<sub>j</sub>‖</td><td>两点之间的距离。</td></tr>
+      <tr><td>MLP</td><td>多层感知机。m<sub>ij</sub> 是城市 j 传给城市 i 的消息。</td></tr>
+    </table>
+    <p><b>为什么不变</b>：输入里只有 h、e 和距离，它们都不随 E(2) 改变，所以 m<sub>ij</sub> 也不变。坐标本身从不直接进入 MLP。</p>
+
+    <p class="sub3">公式 5 坐标更新</p>
+    <p class="eq"><span class="nw">Δx<sub>i</sub> = α Σ<sub>j≠i</sub> w<sub>ij</sub> ·</span><br><span class="nw">(x<sub>j</sub> − x<sub>i</sub>) / (‖x<sub>j</sub> − x<sub>i</sub>‖ + ε)</span></p>
+    <ul class="tight">
+      <li>(x<sub>j</sub> − x<sub>i</sub>) / ‖x<sub>j</sub> − x<sub>i</sub>‖ 是从 i 指向 j 的<b>单位向量</b>。ε 防止两点重合时除以 0。</li>
+      <li>w<sub>ij</sub> = tanh(MLP<sub>c</sub>(m<sub>ij</sub>) / τ)，在 −1 和 1 之间，由消息决定。正值把 i 往 j 拉，负值把 i 推开。τ = 10 让 tanh 不容易饱和。</li>
+      <li>α = 0.1 是步长。论文表 14 显示 α ≥ 0.2 时训练不稳定，坐标会缩成一团。</li>
+      <li>新坐标是 x<sub>i</sub> + Δx<sub>i</sub>。下一层就在新坐标上重新量距离。</li>
+    </ul>
+    <p><b>为什么等变（一行证明）</b>：把所有城市做 g·x = Rx + b，其中 R 是旋转或反射，b 是平移。差 x<sub>j</sub> − x<sub>i</sub> 变成 R(x<sub>j</sub> − x<sub>i</sub>)，平移抵消了。长度不变，w<sub>ij</sub> 由不变的消息算出，也不变。所以 Δx<sub>i</sub> 变成 RΔx<sub>i</sub>，新坐标变成 R(x<sub>i</sub> + Δx<sub>i</sub>) + b，正好等于"原来的新坐标再做一次 g"。</p>
+
+    <p class="sub3">海报没写、论文里有的两步（公式 9、10）</p>
+    <ul class="tight">
+      <li>边特征：e<sub>ij</sub> ← LN( (e<sub>ij</sub> + MLP<sub>e</sub>[e<sub>ij</sub>, m<sub>ij</sub>]) ⊙ (1 + MLP<sub>t</sub>(t<sub>emb</sub>)) )。用消息更新边，再按时间 t 的嵌入缩放，这样网络知道当前噪声有多大。LN 是层归一化。</li>
+      <li>节点特征：h<sub>i</sub> ← LN( h<sub>i</sub> + MLP<sub>h</sub>[h<sub>i</sub>, Σ<sub>j</sub> m<sub>ij</sub>] )。节点把收到的所有消息加起来。</li>
+      <li>12 层之后，输出头只读边特征 e<sub>ij</sub>，给出每条边的概率 P<sub>ij</sub> = p̂<sub>θ</sub>(X<sub>0,ij</sub> = 1 | X<sub>t</sub>)。</li>
+    </ul>
+    <p class="zh">卡片最后一句 "(2n − 3)-dimensional quotient" 的解释见第一部分第 6 步。</p>
+    <p class="how"><span class="lab">怎么说</span>"Messages only see features and distances, so they're invariant. Coordinates move along unit vectors between cities, weighted by scalars from the messages, so if you rotate the input, the update rotates with it."</p>
+  </div>
+
+  <div class="card step" id="f4">
+    <h3><span class="sn">C</span><span>采样、平滑、解码、容量 <span class="en">Card C</span></span></h3>
+
+    <p class="sub3">公式 6 精确后验（每条边单独算）</p>
+    <p class="eq"><span class="nw">q(x<sub>s</sub> | x<sub>t</sub>, p̃) = Σ<sub>x<sub>0</sub>∈{0,1}</sub></span><br><span class="nw">[ P(x<sub>t</sub> | x<sub>s</sub>) · P(x<sub>s</sub> | x<sub>0</sub>) / P(x<sub>t</sub> | x<sub>0</sub>) ]</span><br><span class="nw">· p̃(x<sub>0</sub> | x<sub>t</sub>)</span></p>
+    <ul class="tight">
+      <li><b>目标</b>：从当前的 x<sub>t</sub> 往回走一步，到更干净的 x<sub>s</sub>（s &lt; t）。</li>
+      <li><b>方括号里是"桥"概率</b>：假如知道干净值 x<sub>0</sub>，贝叶斯公式直接给出 P(x<sub>s</sub> | x<sub>t</sub>, x<sub>0</sub>)。分子是"先从 x<sub>0</sub> 走到 x<sub>s</sub>，再从 x<sub>s</sub> 走到 x<sub>t</sub>"的概率（马尔可夫性，x<sub>t</sub> 只依赖 x<sub>s</sub>）。分母是从 x<sub>0</sub> 直接到 x<sub>t</sub> 的概率，用来归一化。</li>
+      <li><b>三个 P 全部来自公式 2</b>，只是时间区间不同：P(x<sub>t</sub> | x<sub>s</sub>) 用 B(t) − B(s)，P(x<sub>s</sub> | x<sub>0</sub>) 用 B(s)，P(x<sub>t</sub> | x<sub>0</sub>) 用 B(t)。所以给定 p̃ 后，这一步没有任何近似，这就是"精确"的意思。</li>
+      <li><b>外面的 Σ</b>：实际不知道 x<sub>0</sub>，就用网络的判断 p̃(x<sub>0</sub> | x<sub>t</sub>) 对 x<sub>0</sub> = 0 和 1 两种情况加权平均。</li>
+    </ul>
+    <div class="ex"><span class="lab">例子</span>网络说某条边 90% 在路线里，但它当前的状态是 0。
+      <br>早期 t = 1 → s = 0.8：q(x<sub>s</sub> = 1) = 0.33，大概率还保持 0。
+      <br>后期 t = 0.4 → s = 0.2：q(x<sub>s</sub> = 1) = 0.62，已经更听网络的。
+      <br>反过来，网络说 10% 而当前是 1：早期 0.67，后期 0.38。
+      <br>直观地说，采样是在"当前带噪状态"和"网络预测"之间插值，越接近 t = 0 越相信网络。</div>
+    <p class="zh">DIFUSCO 的反向一步（它论文的公式 5、6）是同样的结构。区别在于 P 是怎么算出来的，见第四部分。</p>
+
+    <p class="sub3">平滑 p̃：海报说的 DEIS</p>
+    <p class="eq"><span class="nw">p̃ = 1.5 · p̂<sup>(k)</sup> − 0.5 · p̂<sup>(k−1)</sup></span><br><span class="nw">截断到 [0, 1]</span></p>
+    <ul class="tight">
+      <li>p̂<sup>(k)</sup> 是这一步的预测，p̂<sup>(k−1)</sup> 是上一步的。第一步没有历史，只用当前预测。</li>
+      <li>1.5 和 −0.5 是二阶 Adams–Bashforth 系数，加起来等于 1。它本来是解常微分方程的多步法。直观理解是顺着"预测在变化的趋势"往前多走一点，让 5 步也能走稳。</li>
+      <li>系数里有负数，结果可能超出 [0, 1]，所以要截断。</li>
+      <li>PNDM 用四阶系数 (55, −59, 37, −9)/24，需要 4 次历史预测。5 步时历史攒不满，所以只有 5.29%（表 10）。</li>
+      <li>如果被问"和原版 DEIS 完全一样吗"，照论文的说法回答：借用了 DEIS、PNDM 的多步思想，具体做法是把最近两次的干净边预测按二阶 Adams–Bashforth 权重组合，再从精确后验采样。</li>
+    </ul>
+
+    <p class="sub3">公式 7 NEE 打分</p>
+    <p class="eq"><span class="nw">r<sub>ij</sub> = (P<sub>ij</sub> + P<sub>ji</sub>) / ( 2(d<sub>ij</sub> + ε) )</span></p>
+    <ul class="tight">
+      <li>网络对 i→j 和 j→i 各给一个概率，除以 2 就是取平均，变成无向边的概率。</li>
+      <li>再除以边长 d<sub>ij</sub>：同样可能的边，优先选短的。ε 防止除以 0。</li>
+      <li>然后按 r 从高到低逐条加边，检查度数 ≤ 2、不提前成环（并查集判断）、CVRP 每条路线载重 ≤ Q。只跑一遍，不再调用网络。</li>
+      <li>这个排序和 DIFUSCO 的 greedy decoding 一样（DIFUSCO 第 3.5 节按 (A<sub>ij</sub> + A<sub>ji</sub>)/‖c<sub>i</sub> − c<sub>j</sub>‖ 排序）。EDISCO 论文里叫 greedy 的是去掉距离、只按概率排序的版本。</li>
+    </ul>
+
+    <p class="sub3">CVRP 的容量输入</p>
+    <p class="eq"><span class="nw">d<sub>i</sub>/Q</span><br><span class="nw">z<sub>c</sub> = MLP[ log λ, Σ<sub>i</sub> d<sub>i</sub>/Q ]</span><br><span class="nw">m̃<sub>ij</sub> = γ<sub>ℓ</sub>(z<sub>c</sub>) ⊙ m<sub>ij</sub> + β<sub>ℓ</sub>(z<sub>c</sub>)</span></p>
+    <ul class="tight">
+      <li>d<sub>i</sub> 是顾客 i 的需求，Q 是车辆容量。d<sub>i</sub>/Q 是"这位顾客占一车的几成"。边上还有 (d<sub>i</sub> + d<sub>j</sub>)/Q 和 |d<sub>i</sub> − d<sub>j</sub>|/Q。</li>
+      <li>λ = Q / Q<sub>default</sub> 是当前容量相对训练默认容量的倍数。取 log 让"2 倍"和"一半"对称。</li>
+      <li>Σ<sub>i</sub> d<sub>i</sub>/Q 是总需求能装满几车，大约就是至少需要几条路线。</li>
+      <li>这两个数经过一个小 MLP 变成 z<sub>c</sub>，再为每一层产生 γ<sub>ℓ</sub> 和 β<sub>ℓ</sub>，对消息逐通道缩放和平移，这就是 FiLM（feature-wise linear modulation）。</li>
+      <li><b>别混淆</b>：FiLM 的 β<sub>ℓ</sub> 是平移量，和噪声速率 β(t) 不是一回事，只是论文里用了同一个字母。</li>
+      <li>全部是比值，和坐标无关，所以不影响 E(2) 不变性。</li>
+    </ul>
+    <p class="how"><span class="lab">怎么说</span>"If we knew the clean edge, Bayes' rule would give the previous state exactly. We don't, so we average over the network's prediction, smoothed over the last two steps. Every probability in it is closed form, so the step itself is exact."</p>
+  </div>
+
+  <h2 id="ct" class="step">第四部分 连续时间和离散时间 Continuous vs. discrete time</h2>
+  <div class="card">
+    <p style="margin-top:0">两者都是给边加 0/1 翻转噪声，再训练网络一步步去噪，反向一步的公式结构也一样。<b>区别只在"时间"怎么定义。</b></p>
+    <div class="tw"><table class="ctt">
+      <tr><th></th><th>离散时间（DIFUSCO、T2T）</th><th>连续时间（EDISCO）</th></tr>
+      <tr><td><b>时间</b></td><td>整数步 1, 2, …, T，DIFUSCO 训练用 T = 1000</td><td>实数 t ∈ [0, 1]</td></tr>
+      <tr><td><b>噪声</b></td><td>每一步一个翻转概率 β<sub>t</sub>，矩阵 Q<sub>t</sub> = [[1−β<sub>t</sub>, β<sub>t</sub>], [β<sub>t</sub>, 1−β<sub>t</sub>]]</td><td>翻转<b>速率</b> β(t)，速率矩阵 Q(t)</td></tr>
+      <tr><td><b>0 → t</b></td><td>把 t 个矩阵连乘 Q<sub>1</sub>Q<sub>2</sub>⋯Q<sub>t</sub></td><td>闭式 ½ ± ½e<sup>−2B(t)</sup></td></tr>
+      <tr><td><b>训练</b></td><td>只在 1000 个整数步上训练</td><td>在 [0, 1] 里任意 t 上训练</td></tr>
+      <tr><td><b>推理</b></td><td>挑一个步数子序列跳着走</td><td>任意时间网格，可以换多步求解器，不用重训</td></tr>
+    </table></div>
+
+    <p class="sub3">两者的关系</p>
+    <p>连续时间是离散时间"步数无限多、每步无限小"的极限。对二值翻转噪声，离散走 t 步后 P(没翻) = ½ + ½ Π<sub>k</sub>(1 − 2β<sub>k</sub>)，连续是 ½ + ½e<sup>−2∫β</sup>。每步很小时，Π(1 − 2β<sub>k</sub>Δ) 趋于 e<sup>−2∫β</sup>。所以它们是同一类模型的两种写法，不是两种完全不同的东西。</p>
+    <p class="zh">比喻：离散时间像一本 1000 页的翻页动画书，只能停在某一页上。连续时间像一段视频，可以停在任意时刻。</p>
+
+    <p class="sub3">连续时间换来的三件事</p>
+    <ol class="tight">
+      <li><b>训练覆盖所有 t</b>。推理用 5 步、10 步还是不均匀网格，都不算"没训练过的情况"，不用重训。论文表 10 用同一个模型换了 7 种求解器。</li>
+      <li><b>可以借用解常微分方程的多步法</b>。把反向过程看成一条连续轨迹，就能像 DEIS、PNDM 那样复用历史预测，少步数也稳。</li>
+      <li><b>任意两个时刻之间的转移概率都有现成公式</b>。训练和公式 6 的采样都不用逐步模拟。</li>
+    </ol>
+
+    <p class="warn"><b>要老实说的地方</b>：DIFUSCO 推理时也能跳步（它论文 3.3 节的 denoising schedule），而且对这种简单的二值噪声，离散矩阵连乘其实也能写出闭式。所以区别不是"能不能"，而是连续时间让任意网格和多步求解器变得自然，不需要专门处理。另外，表 10 里 EDISCO 5 步 0.11 s 对 DIFUSCO 120 步 2.67 s，是双方各自默认配置的比较，速度差同时来自网络、求解器和步数，不全是"连续时间"的功劳。</p>
+    <p class="how"><span class="lab">怎么说</span>"Discrete-time diffusion like DIFUSCO trains on a fixed grid of a thousand steps. We define the noise as a rate in continuous time. The transition between any two times then has a closed form, the model is trained at every t, and we can pick any sampling schedule, like five DEIS steps, without retraining."</p>
+  </div>
+
   <h2>术语表 Glossary</h2>
   <div class="card">
     <dl class="gl">
@@ -398,6 +577,9 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
       <dt>EGNN</dt><dd>E(n)-equivariant graph neural network，坐标等变，标量特征不变。<span class="en">Satorras et al., 2021.</span></dd>
       <dt>Node-index form 编号形式</dt><dd>用城市编号写的解，不含坐标，所以能谈"不变"。<span class="en">The tour as a sequence of city indices.</span></dd>
       <dt>CTMC</dt><dd>连续时间马尔可夫链，边以速率 β(t) 翻转，转移概率有闭式。<span class="en">Continuous-time Markov chain.</span></dd>
+      <dt>Rate 速率 β(t)</dt><dd>很短的时间 dt 里翻转的概率是 β(t)·dt。β 从 0.1 线性涨到 1.5。<span class="en">Flip rate.</span></dd>
+      <dt>Bridge 桥概率</dt><dd>已知起点 x₀ 和当前 x<sub>t</sub> 时，中间状态 x<sub>s</sub> 的分布。<span class="en">P(x<sub>s</sub> | x<sub>t</sub>, x<sub>0</sub>).</span></dd>
+      <dt>Adams–Bashforth</dt><dd>常微分方程多步法的系数。这里用来组合最近几次预测，二阶是 1.5 和 −0.5。<span class="en">Multi-step weights.</span></dd>
       <dt>x₀ prediction</dt><dd>网络直接预测干净的边，而不是预测噪声。<span class="en">Predict the clean edges.</span></dd>
       <dt>Exact posterior</dt><dd>给定网络预测，下一时刻的边的分布可以精确算出（公式 12）。<span class="en">Closed-form reverse step.</span></dd>
       <dt>DEIS</dt><dd>多步求解器，把最近几次预测平滑后再走一步，所以 5 步就够。<span class="en">Multi-step sampler.</span></dd>
@@ -654,7 +836,8 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
     <div class="a">
       <p>A continuous-time chain gives closed-form transition probabilities between any two times. In training we sample X_t directly at any t, and at inference we can choose any schedule <b>without retraining</b>. That lets us bring multi-step ODE-style solvers like DEIS and PNDM to a discrete edge space.</p>
       <p>On TSP-500 with greedy decoding, DIFUSCO uses 120 steps for 9.41% in 2.67 s, and T2T gets 5.09% in 2.30 s. EDISCO with 5-step DEIS-2 gets <b>2.10% in 0.11 s</b>, about 24 times faster than DIFUSCO.</p>
-      <p class="src">Paper: Table 10.</p>
+      <p><b>If they say "DIFUSCO can also skip steps":</b> That's true, and for binary flip noise the discrete-time marginals also have a closed form. Continuous time is the limit of many small steps, so the two are closely related. What continuous time gives us is that the model is trained at every t, so any grid is in distribution, and multi-step solvers fit naturally. The speed comparison uses each method's own default setting, so it mixes the network, the solver and the step count.</p>
+      <p class="src">Paper: Table 10. 「概念」页第四部分。</p>
     </div>
   </details>
 
