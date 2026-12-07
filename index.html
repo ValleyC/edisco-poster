@@ -48,7 +48,7 @@ nav{position:sticky;top:0;z-index:10;background:#275D38;box-shadow:0 2px 6px rgb
 .tab{flex:1 1 auto;background:none;border:0;color:rgba(255,255,255,.78);font:inherit;font-size:.9em;
   padding:11px 10px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .tab[aria-selected="true"]{color:#fff;border-bottom-color:#F2CD00;font-weight:700}
-@media (max-width:480px){.tab .en{display:none}.tab{font-size:.95em}}
+@media (max-width:600px){.tab .en{display:none}.tab{font-size:.95em}}
 main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
 .panel{display:none}.panel.on{display:block}
 h2{font-size:1.15em;margin:22px 0 10px;color:var(--green-ink)}
@@ -112,6 +112,46 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 .top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;
   border:0;background:var(--green);color:var(--bg);font-size:1.2em;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:none}
 .top.show{display:block}
+.chain{counter-reset:c;list-style:none;padding:0;margin:10px 0 4px}
+.chain li{position:relative;padding:5px 0 9px 36px}
+.chain li::before{counter-increment:c;content:counter(c);position:absolute;left:0;top:5px;width:25px;height:25px;border-radius:50%;
+  background:var(--green);color:var(--bg);font-weight:700;font-size:.78em;display:flex;align-items:center;justify-content:center}
+.chain li:not(:last-child)::after{content:"";position:absolute;left:12px;top:32px;bottom:-3px;border-left:2px solid var(--gold)}
+.chain a{color:inherit;text-decoration:none;display:block}
+.step{scroll-margin-top:56px}
+.step h3{margin-top:0;display:flex;gap:8px;align-items:baseline}
+.sn{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  background:var(--green);color:var(--bg);font-size:.8em}
+.step h3 .en{font-weight:500;color:var(--muted);font-size:.85em}
+.eq{text-align:center;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.12em;margin:8px 0;
+  background:var(--tint);border-radius:8px;padding:6px 8px}
+.how{background:var(--tint);border-radius:8px;padding:8px 11px;margin:12px 0 0;font-size:.95em}
+.so{margin:10px 0 0;color:var(--muted);font-size:.92em}
+.lab{display:inline-block;font-size:.72em;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.how .lab{background:var(--green);color:var(--bg)}
+.so .lab{background:var(--goldtint);color:var(--gold-dark);border:1px solid var(--gold)}
+.dg{width:100%;height:auto;max-width:440px;display:block;margin:10px auto 2px}
+.dg text{fill:var(--ink);font-size:12.5px;font-family:inherit}
+.dg .mt{fill:var(--muted)}
+.dg .gt{fill:var(--gold-dark);font-weight:700;font-style:italic;font-size:14px}
+.dg .tour{stroke:var(--green);stroke-width:2;fill:none;stroke-linejoin:round}
+.dg .faint{opacity:.38}
+.dg .pt{fill:var(--green)}
+.dg .gold{fill:var(--gold-dark)}
+.dg .mk{fill:var(--muted)}
+.dg .vec{stroke:var(--gold-dark);stroke-width:2.6}
+.dg .ln{stroke:var(--muted);stroke-width:1.6;fill:none}
+.dg .orb{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 4;fill:none}
+.dg .orbG{stroke:var(--gold-dark);stroke-width:1.2;stroke-dasharray:2 4;fill:none;opacity:.8}
+.dg .orbS{stroke:var(--green);stroke-width:7;fill:none;opacity:.55}
+.flow{counter-reset:f;list-style:none;padding:0;margin:6px 0}
+.flow li{position:relative;padding:4px 0 8px 30px}
+.flow li::before{counter-increment:f;content:counter(f);position:absolute;left:0;top:5px;width:21px;height:21px;border-radius:6px;
+  background:var(--chip);color:var(--green-ink);font-weight:700;font-size:.75em;display:flex;align-items:center;justify-content:center}
+dl.gl{margin:4px 0}
+dl.gl dt{font-weight:700;color:var(--green-ink);margin-top:10px}
+dl.gl dd{margin:2px 0 0 0;font-size:.92em}
+dl.gl dd .en{color:var(--muted);font-size:.92em}
 </style>
 </head>
 <body>
@@ -119,7 +159,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   <div class="hrow">
     <div>
       <div class="brand">EDISCO <span>poster talk</span></div>
-      <div class="sub">NeurIPS 2026 Sydney · 讲稿 · 问答 · 数字速查</div>
+      <div class="sub">NeurIPS 2026 Sydney · 概念 · 讲稿 · 问答 · 数字速查</div>
     </div>
     <div class="tools">
       <button id="bigBtn" type="button" aria-pressed="false" title="Larger text">A+</button>
@@ -129,7 +169,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 </header>
 <nav>
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="script" aria-selected="true">讲稿<span class="en"> Script</span></button>
+    <button class="tab" role="tab" data-tab="concepts" aria-selected="true">概念<span class="en"> Concepts</span></button>
+    <button class="tab" role="tab" data-tab="script" aria-selected="false">讲稿<span class="en"> Script</span></button>
     <button class="tab" role="tab" data-tab="qa" aria-selected="false">问答<span class="en"> Q&amp;A</span></button>
     <button class="tab" role="tab" data-tab="numbers" aria-selected="false">数字<span class="en"> Numbers</span></button>
     <button class="tab" role="tab" data-tab="poster" aria-selected="false">海报<span class="en"> Poster</span></button>
@@ -137,13 +178,246 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 </nav>
 
 <main>
+<!-- ============================================================ CONCEPTS -->
+<section class="panel on" id="concepts" role="tabpanel">
+
+  <div class="card gold">
+    <h3 style="margin-top:0">一条主线 The storyline</h3>
+    <p class="zh" style="margin:0">先把这 8 步读顺。讲稿里每个术语第一次出现的顺序，就是这个顺序。点任意一步跳到详细解释。</p>
+    <ol class="chain">
+      <li><a href="#k1" data-jump><b>问题有对称性。</b>转、翻、平移地图，距离不变，所以最优路线不变。这些变换合起来叫 E(2)。</a></li>
+      <li><a href="#k2" data-jump><b>所以解法应该"不变"。</b>输入换成变换后的副本，输出完全一样。</a></li>
+      <li><a href="#k3" data-jump><b>同一个实例的所有副本叫一条"轨道"。</b>不变，就是同一条轨道给同一个答案。</a></li>
+      <li><a href="#k4" data-jump><b>两种做法。</b>orbit sampling，靠数据增强去学，只能近似。orbit sharing，靠结构保证，精确。</a></li>
+      <li><a href="#k5" data-jump><b>用等变网络实现 sharing。</b>坐标跟着输入转（等变），从距离算出的特征不变，输出只读不变的部分。</a></li>
+      <li><a href="#k6" data-jump><b>为什么有用。</b>商空间少 3 维，更重要的是同一个局部结构只学一次。</a></li>
+      <li><a href="#k7" data-jump><b>扩散模型给的是一个分布。</b>所以 kNN 图、网络、采样、解码每一步都要不变。</a></li>
+      <li><a href="#k8" data-jump><b>回报。</b>数值上精确，数据更少，分布偏移下更稳。</a></li>
+    </ol>
+    <p class="how" style="margin-top:4px"><span class="lab">一口气说完</span>"The problem is symmetric, so the solver should be invariant. Instead of learning that from rotated copies, we build it into an equivariant network, and we keep it through every stage of the diffusion."</p>
+  </div>
+
+  <h2>第一部分 对称性 Symmetry</h2>
+
+  <div class="card step" id="k1">
+    <h3><span class="sn">1</span><span>E(2)，不改变问题的变换 <span class="en">The symmetry group</span></span></h3>
+    <p>E(2) 里的 E 是 Euclidean（欧几里得），2 是二维。它是平面上所有<b>不改变任意两点距离</b>的变换，也就是旋转、反射（镜像）、平移，以及它们的组合。用 g 表示其中一个变换，g·c 表示把所有城市 c 一起做这个变换。</p>
+    <p>TSP 和 CVRP 的路线长度只由城市之间的距离决定。E(2) 不改变距离，所以也不改变哪条路线最短。注意"路线不变"指的是<b>按城市编号写的路线</b>，比如 1 → 7 → 3 → …，不是画在纸上的那条线。画出来的线会跟着地图一起转。</p>
+    <p class="how"><span class="lab">怎么说</span>"Rotations, reflections and translations never change distances. Together they're called the Euclidean group, E(2). Since the tour length only depends on distances, the best tour, as a sequence of cities, stays the same."</p>
+    <p class="so"><span class="lab">所以</span>一个好的解法，面对转过、翻过、移过的同一张地图，应该给出同一条路线。这个性质叫"不变"。</p>
+  </div>
+
+  <div class="card step" id="k2">
+    <h3><span class="sn">2</span><span>不变，我们想要的性质 <span class="en">Invariance</span></span></h3>
+    <p>函数 f 是 E(2) <b>不变</b>的，意思是对任意变换 g 都有</p>
+    <p class="eq">f(g·c) = f(c)</p>
+    <p>输入怎么变换，输出都完全一样。例子有两个城市之间的距离 d<sub>ij</sub>、最优路线（按编号）、我们模型输出的边概率 P<sub>ij</sub>（城市 i 和 j 相连的概率）。</p>
+    <p>反例是直接读原始 x、y 坐标的普通神经网络。地图一转，所有坐标都变了，网络的输出也跟着变，哪怕问题本身根本没变。DIFUSCO 和 T2T 就是这样。</p>
+    <p class="how"><span class="lab">怎么说</span>"We want the solver to be invariant. If you transform the cities, its answer shouldn't change at all."</p>
+    <p class="so"><span class="lab">所以</span>问题变成怎样让网络对"同一个问题的不同摆法"给出同一个答案。先给"同一个问题的所有摆法"起个名字。</p>
+  </div>
+
+  <div class="card step" id="k3">
+    <h3><span class="sn">3</span><span>轨道，同一个问题的所有摆法 <span class="en">Orbit</span></span></h3>
+    <p>取一个实例 c，把 E(2) 里的每一个变换都作用一遍，得到的所有副本组成的集合，叫 c 的<b>轨道</b>（orbit）：</p>
+    <p class="eq">G·c = { g·c : g ∈ E(2) }</p>
+    <p><b>为什么叫"轨道"？</b>这是群论里描述"一个群作用在一个对象上"的标准术语。名字可以从最简单的情况理解：只做旋转，把地图绕一个中心转遍所有角度，每个城市走过的路径都是一个圆，像行星绕太阳的轨道。下图画了同一张 5 城市地图转 8 个角度的样子，金色点是同一个城市（1 号）在各个副本里的位置，它们正好在一个圆上。再加上平移和反射，轨道就是这张地图所有可能的摆法。</p>
+    <figure>
+<svg class="dg" viewBox="52 8 240 204" style="max-width:360px" role="img" aria-label="The orbit of one instance under rotations">
+<circle class="orb" cx="170" cy="108" r="74"/>
+<circle class="orbG" cx="170" cy="108" r="60.7"/>
+<polygon class="tour" points="230.3,101.5 246.9,93.6 259.1,106.6 250.5,120.2 233.2,118.1"/>
+<polygon class="tour faint" points="217.2,146.1 234.5,152.2 234,170 218.3,173.6 207.6,159.8"/>
+<polygon class="tour faint" points="176.5,168.3 184.4,184.9 171.4,197.1 157.8,188.5 159.9,171.2"/>
+<polygon class="tour faint" points="131.9,155.2 125.8,172.5 108,172 104.4,156.3 118.2,145.6"/>
+<polygon class="tour faint" points="109.7,114.5 93.1,122.4 80.9,109.4 89.5,95.8 106.8,97.9"/>
+<polygon class="tour faint" points="122.8,69.9 105.5,63.8 106,46 121.7,42.4 132.4,56.2"/>
+<polygon class="tour faint" points="163.5,47.7 155.6,31.1 168.6,18.9 182.2,27.5 180.1,44.8"/>
+<polygon class="tour faint" points="208.1,60.8 214.2,43.5 232,44 235.6,59.7 221.8,70.4"/>
+<circle class="gold" cx="230.3" cy="101.5" r="3.2"/>
+<circle class="gold" cx="217.2" cy="146.1" r="3.2"/>
+<circle class="gold" cx="176.5" cy="168.3" r="3.2"/>
+<circle class="gold" cx="131.9" cy="155.2" r="3.2"/>
+<circle class="gold" cx="109.7" cy="114.5" r="3.2"/>
+<circle class="gold" cx="122.8" cy="69.9" r="3.2"/>
+<circle class="gold" cx="163.5" cy="47.7" r="3.2"/>
+<circle class="gold" cx="208.1" cy="60.8" r="3.2"/>
+<path class="ln" d="M165,108h10M170,103v10"/>
+<text class="mt" x="274" y="112" text-anchor="start">c</text>
+<text class="mt" x="170" y="128" text-anchor="middle">center</text>
+<text x="60" y="26">orbit G·c</text>
+</svg>
+      <figcaption>深绿色是原始实例 c，浅绿色是它的旋转副本。金色虚线是 1 号城市走过的圆。</figcaption>
+    </figure>
+    <p>两个关键事实：</p>
+    <ul class="tight">
+      <li>同一条轨道上的实例，本质上是<b>同一个问题</b>，最优路线相同。</li>
+      <li>每个实例恰好属于一条轨道。所有实例被分成一条一条互不重叠的轨道。</li>
+    </ul>
+    <p>所以"不变"可以换个说法：<b>不变的函数，就是在每条轨道上取同一个值的函数。</b>论文里写的 "constant on E(2) orbits" 就是这个意思。</p>
+    <p class="how"><span class="lab">怎么说</span>"Take one instance and apply every rotation, reflection and shift. The set of all those copies is called its orbit. If you rotate a map through every angle, each city sweeps out a circle, like a planet's orbit. Every copy in an orbit is the same problem, so an invariant solver gives one answer per orbit."</p>
+    <p class="so"><span class="lab">所以</span>普通网络读原始坐标，同一条轨道上的副本对它来说是完全不同的输入。要让它做到"一条轨道一个答案"，有两种办法。</p>
+  </div>
+
+  <div class="card step" id="k4">
+    <h3><span class="sn">4</span><span>两种办法 <span class="en">Orbit sampling vs. orbit sharing</span></span></h3>
+    <p>这两个词是论文 Related Work（第 2 节）里我们用的叫法，用来区分"学出来的对称性"和"造进去的对称性"。</p>
+    <figure>
+<svg class="dg" viewBox="0 0 340 186" role="img" aria-label="Orbit sampling sees a few copies, orbit sharing covers the whole orbit">
+<defs><marker id="ahC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs>
+<text x="86" y="24" text-anchor="middle">orbit sampling</text>
+<circle class="orb" cx="86" cy="100" r="52"/>
+<circle class="gold" cx="135.5" cy="116.1" r="5"/>
+<circle class="gold" cx="73.4" cy="150.5" r="5"/>
+<circle class="gold" cx="35.3" cy="111.7" r="5"/>
+<circle class="gold" cx="69.1" cy="50.8" r="5"/>
+<circle class="gold" cx="124.6" cy="65.2" r="5"/>
+<text class="mt" x="86" y="176" text-anchor="middle">a few copies, approximate</text>
+<text x="255" y="24" text-anchor="middle">orbit sharing</text>
+<circle class="orbS" cx="214" cy="100" r="40"/>
+<line class="ln" x1="262" y1="100" x2="294" y2="100" marker-end="url(#ahC)"/>
+<circle class="pt" cx="306" cy="100" r="7"/>
+<text class="mt" x="255" y="176" text-anchor="middle">whole orbit, one feature, exact</text>
+</svg>
+      <figcaption>左边，训练只见过轨道上的几个点。右边，整条轨道被映射到同一个特征。</figcaption>
+    </figure>
+    <p><b>Orbit sampling（轨道采样）。</b>训练时从每条轨道里随机抽几个副本给网络看，这就是数据增强。或者加一个损失项，要求不同副本的输出接近，Sym-NCO 就是这样做的。网络只见过轨道上有限的几个点，所以只能<b>近似</b>不变，而且要花模型容量和数据去学旋转。</p>
+    <p><b>Orbit sharing（轨道共享）。</b>网络结构本身保证同一条轨道上的所有副本得到<b>完全相同</b>的特征，也就是一套特征映射被整条轨道共享。这不需要学，构造上就<b>精确</b>成立。EDISCO 用的是这一种。</p>
+    <p>实测（海报第 2 节）：对测试实例随机旋转、反射、平移，边概率的最大变化量，EDISCO 是 <b>1.2×10⁻⁷</b>，也就是数值精度。加了数据增强的普通网络还有 1.7×10⁻²，不加是 9.4×10⁻²。同样大小的模型在 TSP-500 上贪心解码，gap 分别是 EDISCO <b>2.10%</b>、增强 4.10%、Sym-NCO 4.85%、普通网络 5.95%。</p>
+    <p class="how"><span class="lab">怎么说</span>"There are two ways to get there. Orbit sampling shows the network a few copies from each orbit, through augmentation or a symmetry loss, and hopes it learns the rest. That's approximate. Orbit sharing builds the network so the whole orbit gets the same features. That's exact by construction, and it's what EDISCO does."</p>
+    <p class="so"><span class="lab">所以</span>关键问题是，什么样的网络能做到"整条轨道共享同一个特征"？答案是等变网络。</p>
+  </div>
+
+  <div class="card step" id="k5">
+    <h3><span class="sn">5</span><span>等变，网络内部怎么做到 <span class="en">Equivariance</span></span></h3>
+    <p>函数 f 是 E(2) <b>等变</b>的，意思是</p>
+    <p class="eq">f(g·c) = g·f(c)</p>
+    <p>输入怎么变，输出就<b>跟着</b>怎么变。例子有城市坐标本身，以及两个城市之间的相对向量 c<sub>j</sub> − c<sub>i</sub>。相对向量会跟着旋转和反射，但平移会被抵消。</p>
+    <figure>
+<svg class="dg" viewBox="0 0 340 160" role="img" aria-label="Invariant distance and equivariant vector under a rotation">
+<defs><marker id="ahA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="gold" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ahB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs>
+<polygon class="tour" points="40,60 86,38 120,74 96,112 48,106"/>
+<circle class="pt" cx="40" cy="60" r="3.6"/>
+<circle class="pt" cx="86" cy="38" r="3.6"/>
+<circle class="pt" cx="120" cy="74" r="3.6"/>
+<circle class="pt" cx="96" cy="112" r="3.6"/>
+<circle class="pt" cx="48" cy="106" r="3.6"/>
+<line class="vec" x1="40" y1="60" x2="120" y2="74" marker-end="url(#ahA)"/>
+<text class="gt" x="78.1" y="81.8" text-anchor="middle">d</text>
+<text class="mt" x="31" y="64" text-anchor="end">1</text>
+<polygon class="tour" points="254.9,36.5 299.4,61.6 289.4,110.1 244.5,112.2 221.9,69.5"/>
+<circle class="pt" cx="254.9" cy="36.5" r="3.6"/>
+<circle class="pt" cx="299.4" cy="61.6" r="3.6"/>
+<circle class="pt" cx="289.4" cy="110.1" r="3.6"/>
+<circle class="pt" cx="244.5" cy="112.2" r="3.6"/>
+<circle class="pt" cx="221.9" cy="69.5" r="3.6"/>
+<line class="vec" x1="254.9" y1="36.5" x2="289.4" y2="110.1" marker-end="url(#ahA)"/>
+<text class="gt" x="262.2" y="82" text-anchor="middle">d</text>
+<text class="mt" x="245.9" y="40.5" text-anchor="end">1</text>
+<line class="ln" x1="140" y1="78" x2="196" y2="78" marker-end="url(#ahB)"/>
+<text class="mt" x="168" y="70" text-anchor="middle">g</text>
+<text x="78" y="150" text-anchor="middle">c</text>
+<text x="262" y="150" text-anchor="middle">g·c</text>
+</svg>
+      <figcaption>金色箭头是 1 号城市指向 3 号城市的相对向量。地图转了，箭头跟着转，这是<b>等变</b>。箭头长度 d 没变，路线按编号也没变，这是<b>不变</b>。</figcaption>
+    </figure>
+    <p>对比一下，<b>不变</b>是输出不动，<b>等变</b>是输出跟着动。不变其实是等变的特例，相当于输出那一侧的变换是"什么都不做"。所以"等变网络"是统称，一个等变网络里可以同时有两种量。</p>
+    <p>EDISCO 的去噪网络是 EGNN（E(n)-equivariant graph neural network，这里 n = 2），每一层同时维护两种量：</p>
+    <ul class="tight">
+      <li><b>坐标 x<sub>i</sub>，等变。</b>它只沿着城市之间的相对向量移动，移动幅度由不变的标量决定。所以地图一转，隐藏坐标也跟着转。</li>
+      <li><b>节点特征 h<sub>i</sub>、边特征 e<sub>ij</sub>、消息 m<sub>ij</sub>，不变。</b>它们只读距离 ‖x<sub>i</sub> − x<sub>j</sub>‖，而距离不随 E(2) 改变。</li>
+    </ul>
+    <p>输出层只读不变的边特征，所以边概率不变。一句话就是<b>里面等变，出口不变</b>。这正好实现了上一步的 orbit sharing：同一条轨道上的每个副本，在每一层都得到同一组不变特征（论文 Corollary 2）。</p>
+    <p class="zh">为什么不干脆只喂距离矩阵？那样也是不变的，是可行的设计。EGNN 多保留一份逐层更新的等变坐标，后面的层可以在更新后的位置上重新量距离，得到更丰富的几何特征，同时不破坏不变性。见问答第 17 题。</p>
+    <p class="how"><span class="lab">怎么说</span>"Invariant means the output stays put. Equivariant means it moves with the input. Inside our network the hidden coordinates are equivariant, they rotate with the cities. Everything computed from distances is invariant. The output reads only the invariant part, so the edge probabilities are the same across the whole orbit. Equivariant inside, invariant at the output."</p>
+    <p class="so"><span class="lab">所以</span>对称性被精确地造进了网络。那它为什么能带来这么大的提升？</p>
+  </div>
+
+  <div class="card step" id="k6">
+    <h3><span class="sn">6</span><span>商空间与局部共享 <span class="en">Why it helps</span></span></h3>
+    <p><b>商空间（quotient space）。</b>既然同一条轨道上答案都一样，就可以把每条轨道"捏"成一个点。所有这些点组成的空间叫商空间，记作 X/G。上面第 4 步图里右边那个点，就是商空间里的一个点。论文 Proposition 1 说，学一个不变函数，等价于在商空间上学一个函数。</p>
+    <p><b>为什么是 2n − 3 维。</b>n 个城市的坐标一共 2n 个数。E(2) 有 3 个连续自由度，就是 x 方向平移、y 方向平移和一个旋转角。反射只有"翻或不翻"两种选择，不减少维数。直观的数法是把城市 1 移到原点（用掉 2 个平移），再把城市 2 转到 x 轴正方向（用掉 1 个旋转角），反射用城市 3 在 x 轴上方还是下方固定。剩下能自由变化的数正好是 2n − 3 个。</p>
+    <p><b>真正的收益在局部。</b>全局只少了 3 维，看起来不多。但 EGNN 的消息只读距离，所以同一个局部结构，比如一小片邻域里的几条边，无论出现在地图哪个位置、朝哪个方向，都得到同样的表示。一个实例内部共享，不同实例之间也共享。普通网络则要在很多位置和朝向上分别见过这个结构，才会把它们当成一回事。</p>
+    <p>类比 CNN。卷积在图片的每个位置用同一个卷积核，所以 CNN 不用在每个位置分别学一次"猫耳朵"。EGNN 把这件事从平移推广到了旋转和反射。</p>
+    <p class="how"><span class="lab">怎么说</span>"Formally, an invariant function only depends on the orbit, so we learn on the quotient, which has 2n minus 3 dimensions instead of 2n. That's only three dimensions. The real gain is local. The same local edge pattern gets the same features wherever it sits and however it's turned, just as a CNN doesn't learn a cat separately at every position."</p>
+    <p class="so"><span class="lab">所以</span>网络是不变的了。但扩散模型不只有网络，还有采样和解码。</p>
+  </div>
+
+  <div class="card step" id="k7">
+    <h3><span class="sn">7</span><span>整条流程都要不变 <span class="en">Distribution-level invariance</span></span></h3>
+    <p>扩散模型不是输出一个答案，而是定义一个<b>解的分布</b> p(X | c)，每次采样可能得到不同的路线。所以我们要的是整个分布不变：</p>
+    <p class="eq">p(X | g·c) = p(X | c)</p>
+    <p>这要求流程里<b>每一步</b>都不读原始坐标：</p>
+    <ul class="tight">
+      <li><b>kNN 稀疏图。</b>按距离选邻居，距离相同时按编号打破平局，所以图本身不变。</li>
+      <li><b>去噪网络 EGNN。</b>上面第 5 步。</li>
+      <li><b>后验采样。</b>只用网络输出的概率和闭式的转移概率，不碰坐标。</li>
+      <li><b>解码器 NEE。</b>按 (P<sub>ij</sub> + P<sub>ji</sub>) / (2(d<sub>ij</sub> + ε)) 排序，再检查度数、子环、容量，用到的全是不变量。</li>
+      <li><b>CVRP 的容量。</b>以 d<sub>i</sub>/Q 这样的比值进入网络，也是不变量。</li>
+    </ul>
+    <p>任何一步读了原始坐标，对称性就会在那一步被打破。直观的说法是，在精确算术下，用同一个随机种子，转过的地图会给出完全相同的路线。</p>
+    <p class="how"><span class="lab">怎么说</span>"A diffusion model gives a distribution of solutions, not a single answer. So an invariant network alone isn't enough. The kNN graph, the sampler and the decoder also read only distances or invariant probabilities. That's why we say the whole distribution of solutions is exactly invariant."</p>
+    <p class="so"><span class="lab">所以</span>最后看回报。</p>
+  </div>
+
+  <div class="card step" id="k8">
+    <h3><span class="sn">8</span><span>回报 <span class="en">The payoff</span></span></h3>
+    <ul class="tight">
+      <li><b>精确。</b>随机变换下边概率只变 1.2×10⁻⁷。</li>
+      <li><b>同样大小的模型更强。</b>TSP-500 贪心解码 2.10%，普通网络 5.95%。</li>
+      <li><b>省数据。</b>训练数据是其他扩散方法的 33–50%。样本效率曲线在每个数据量上都低于两个非等变版本。</li>
+      <li><b>分布偏移下更稳。</b>在均匀分布上训练，在聚类、爆炸、内爆分布上测试，gap 平均只变差 4%，GLOP 是 15%，其他扩散方法 133% 以上。</li>
+    </ul>
+    <p class="zh">措辞要小心：聚类这些分布不是 E(2) 变换，所以分布偏移下的稳健性是实验结果，不是定理保证的。定理只保证对旋转、反射、平移精确不变。</p>
+  </div>
+
+  <h2>第二部分 扩散 Diffusion</h2>
+  <div class="card">
+    <p class="zh" style="margin-top:0">对称性讲的是"为什么"，这一部分讲"怎么生成一条路线"。对应海报第 4、5 节。</p>
+    <ol class="flow">
+      <li><b>把解写成边矩阵。</b>一条路线写成 n×n 的 0/1 矩阵 X，X<sub>ij</sub> = 1 表示城市 i 和 j 之间的边在路线里。"找路线"变成"决定每条边选不选"。边用的是城市编号，所以本身不受 E(2) 影响。</li>
+      <li><b>前向加噪。</b>一个连续时间马尔可夫链（CTMC）让每条边以速率 β(t) 随机翻转，t 越大越乱。时间是连续的，所以任意两个时刻之间的转移概率都有闭式解。训练时可以直接把最优路线加噪到任意 t，不用一步一步模拟。</li>
+      <li><b>去噪网络。</b>网络看到带噪的边 X<sub>t</sub> 和城市坐标，预测干净的边 X<sub>0</sub> 的概率，用交叉熵训练。论文里叫 score network，就是上面第 5 步的 EGNN。</li>
+      <li><b>反向采样。</b>从完全随机的边出发。每一步先让网络预测干净的边，再用 DEIS 把最近几次预测平滑一下，然后从精确的后验分布（论文公式 12）里采样下一时刻的边。5 步就够，步数可以随便改，不用重训。</li>
+      <li><b>解码 NEE。</b>最后的边概率还不是一条合法路线。Native edge expansion 按"概率除以长度"给边排序，从高到低逐条加入不违反度数、子环、容量约束的边。不需要 2-opt 或外部搜索。</li>
+    </ol>
+    <p class="how"><span class="lab">怎么说</span>"Each edge is a yes-or-no variable. We start from random edges. At each of five steps the network predicts the clean edges, and we sample the next state from the exact posterior of the chain. Then native edge expansion builds a feasible tour."</p>
+  </div>
+
+  <h2>术语表 Glossary</h2>
+  <div class="card">
+    <dl class="gl">
+      <dt>E(2)</dt><dd>平面上保持距离的变换：旋转、反射、平移。<span class="en">The Euclidean group of the plane.</span></dd>
+      <dt>Invariant 不变</dt><dd>f(g·c) = f(c)，输出不动。<span class="en">Output unchanged.</span></dd>
+      <dt>Equivariant 等变</dt><dd>f(g·c) = g·f(c)，输出跟着输入变。不变是它的特例。<span class="en">Output transforms with the input.</span></dd>
+      <dt>Orbit 轨道</dt><dd>一个实例所有变换副本的集合 G·c。<span class="en">All transformed copies of one instance.</span></dd>
+      <dt>Orbit sampling</dt><dd>数据增强或对称损失，只见过轨道上几个点，近似。<span class="en">Learned, approximate.</span></dd>
+      <dt>Orbit sharing</dt><dd>结构保证整条轨道得到同一特征，精确。<span class="en">Built in, exact.</span></dd>
+      <dt>Quotient space 商空间</dt><dd>每条轨道捏成一个点，维数 2n − 3。<span class="en">One point per orbit.</span></dd>
+      <dt>EGNN</dt><dd>E(n)-equivariant graph neural network，坐标等变，标量特征不变。<span class="en">Satorras et al., 2021.</span></dd>
+      <dt>Node-index form 编号形式</dt><dd>用城市编号写的解，不含坐标，所以能谈"不变"。<span class="en">The tour as a sequence of city indices.</span></dd>
+      <dt>CTMC</dt><dd>连续时间马尔可夫链，边以速率 β(t) 翻转，转移概率有闭式。<span class="en">Continuous-time Markov chain.</span></dd>
+      <dt>x₀ prediction</dt><dd>网络直接预测干净的边，而不是预测噪声。<span class="en">Predict the clean edges.</span></dd>
+      <dt>Exact posterior</dt><dd>给定网络预测，下一时刻的边的分布可以精确算出（公式 12）。<span class="en">Closed-form reverse step.</span></dd>
+      <dt>DEIS</dt><dd>多步求解器，把最近几次预测平滑后再走一步，所以 5 步就够。<span class="en">Multi-step sampler.</span></dd>
+      <dt>NEE</dt><dd>Native edge expansion，按概率除以长度逐条加边，同时检查可行性。<span class="en">The decoder.</span></dd>
+      <dt>kNN graph</dt><dd>每个城市只连最近的 k 个邻居，大规模时省显存。<span class="en">Sparse graph by distance.</span></dd>
+      <dt>FiLM</dt><dd>用容量比值去缩放和平移消息，让一个模型适应不同车辆容量。<span class="en">Feature-wise linear modulation.</span></dd>
+      <dt>Gap</dt><dd>(我们的长度 − 最优或参考长度) / 参考长度 × 100%。<span class="en">Optimality gap.</span></dd>
+      <dt>Deterioration</dt><dd>(偏移分布上的 gap ÷ 均匀分布上的 gap − 1) × 100%。<span class="en">How much worse under shift.</span></dd>
+    </dl>
+  </div>
+</section>
+
 <!-- ============================================================ SCRIPT -->
-<section class="panel on" id="script" role="tabpanel">
+<section class="panel" id="script" role="tabpanel">
 
   <div class="card gold">
     <h3 style="margin-top:0">开讲前 Before you start</h3>
     <ul class="tight">
-      <li>先问对方背景："<i>Do you work on combinatorial optimization, or on equivariant / generative models?</i>" 再选 30 秒、2 分钟或 5 分钟版本。</li>
+      <li>第一次用先读<b>「概念」</b>页，把 8 步主线读顺。讲稿里每个术语都按那个顺序先解释、再使用。</li>
+      <li>先问对方背景："<i>Do you work on combinatorial optimization, or on equivariant / generative models?</i>" 再选短、中、长三个版本。</li>
       <li>指着海报的编号讲，顺序是 <b>1 → 2 → 4 → 5 → 6–8 → 9–12 → Conclusion</b>。灰色方括号是手势提示，不用念。</li>
       <li>做优化的听众，重点讲结果（6–12）。做等变模型的听众，重点讲 2 和 5（orbit sharing、整条流程都不变）。</li>
       <li>对方一打断就停下来回答，讲稿只是骨架。</li>
@@ -151,81 +425,76 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </div>
 
   <div class="seg" role="group" aria-label="Script length">
-    <button type="button" data-ver="v30" aria-pressed="false">30 s</button>
-    <button type="button" data-ver="v2" aria-pressed="true">2 min</button>
-    <button type="button" data-ver="v5" aria-pressed="false">5 min</button>
+    <button type="button" data-ver="v30" aria-pressed="false">40 s</button>
+    <button type="button" data-ver="v2" aria-pressed="true">2–3 min</button>
+    <button type="button" data-ver="v5" aria-pressed="false">5–6 min</button>
   </div>
 
   <!-- 30 second -->
   <div class="ver" id="v30">
-    <p class="vmeta">电梯版。路过的人、时间紧的人用这个。About 80 words.</p>
+    <p class="vmeta">电梯版。路过的人、时间紧的人用这个。大约 100 个英文词，40 秒左右。</p>
     <p class="say key">Hi, I'm Ruogu from the University of Alberta. Routing problems like the traveling salesman problem have a built-in symmetry. <b>If you rotate, reflect or shift the map, the best tour stays the same.</b></p>
-    <p class="say">Current diffusion solvers don't know this, so they have to learn every rotated copy separately. <b>EDISCO builds the symmetry into the model</b>, so its whole distribution of solutions is exactly invariant.</p>
-    <p class="say">As a result, it gets the <b>lowest gaps among the learned solvers we compared</b>, on TSP up to 10,000 cities and CVRP up to 2,000 customers, with only <b>a third to a half of the training data</b>, and it stays robust when the test distribution shifts. Happy to walk you through it.</p>
+    <p class="say">Current diffusion solvers have to learn every rotated copy from data. <b>EDISCO builds the symmetry into the network</b>, so every rotated copy gets exactly the same solutions.</p>
+    <p class="say">As a result, it has the <b>lowest gaps among the learned solvers we compared</b>, on TSP up to 10,000 cities and CVRP up to 2,000 customers, with <b>a third to a half of the training data</b>. Happy to walk you through it.</p>
   </div>
 
   <!-- 2 minute -->
   <div class="ver on" id="v2">
-    <p class="vmeta">标准版，按海报顺序讲一遍。大约 330 个英文词，正常语速约 2 分钟。</p>
+    <p class="vmeta">标准版，按海报顺序讲一遍。术语按「概念」页 1 → 8 的顺序先解释再使用。大约 440 个英文词，2 分半左右。</p>
     <p class="say"><span class="sec">§1</span><span class="cue">[point to the three tours]</span>
-      Let me start here. These are the same 100 cities, rotated by 45 degrees and reflected. The best tour is the same tour, with the same length. In TSP and CVRP the cost depends only on distances, so <b>rotations, reflections and translations, the Euclidean group E(2), never change the answer.</b></p>
-    <p class="say"><span class="sec">§2</span><span class="cue">[point to orbit sampling vs. orbit sharing]</span>
-      But diffusion solvers like DIFUSCO and T2T read raw coordinates, so every rotated copy is a new input for them. The usual fix is augmentation or a symmetry loss. We call that <b>orbit sampling</b>, and it is only approximate. EDISCO does <b>orbit sharing</b>. One invariant feature map serves every copy, so the symmetry is exact by construction.</p>
+      Let me start here. These are the same 100 cities, rotated by 45 degrees and reflected. The best tour is the same tour, the same cities in the same order. The cost only depends on distances, and rotations, reflections and translations, together called the Euclidean group E(2), never change distances. <b>So a good solver should be invariant. Transform the map, and its answer shouldn't change.</b></p>
+    <p class="say"><span class="sec">§2</span><span class="cue">[trace a circle, then point to the two boxes]</span>
+      All the transformed copies of one instance form its <b>orbit</b>. Rotate a map through every angle and each city sweeps out a circle. Every copy in an orbit is the same problem, but DIFUSCO and T2T read raw coordinates, so each copy is a new input to them. Augmentation shows the network a few copies. We call that <b>orbit sampling</b>, and it's approximate. EDISCO does <b>orbit sharing</b>. The network gives the whole orbit the same features, so the symmetry is exact by construction.</p>
     <p class="say"><span class="sec">§2</span><span class="cue">[point to the bars]</span>
-      You can see it here. Under random rotations, EDISCO's edge probabilities change by about <b>10 to the minus 7</b>, which is numerical precision. With augmentation they still change by about two hundredths. And at the same model size, the TSP-500 gap goes from <b>2.1 percent</b> for EDISCO to 4 to 6 percent without built-in symmetry.</p>
+      Under random rotations, EDISCO's edge probabilities change by about <b>10 to the minus 7</b>, which is numerical precision. With augmentation they still change by about two hundredths. At the same model size, the TSP-500 gap is <b>2.1 percent</b> for EDISCO against 4 to 6 percent without built-in symmetry.</p>
     <p class="say"><span class="sec">§4–5</span><span class="cue">[point to the strip, then the flow chart]</span>
-      How it works. Each edge is a binary variable, and we run a <b>continuous-time Markov chain diffusion over edges</b>. We start from random edges. At every step an <b>E(2)-equivariant graph neural network</b> predicts the clean edges, and we sample the next state from the exact posterior of the chain. <b>Five steps</b> are enough. Then a simple decoder, native edge expansion, turns the probabilities into a feasible tour, with no 2-opt or external search. Every stage reads only distances and other invariant quantities, so <b>the whole distribution of solutions is exactly invariant</b>.</p>
+      How does it work? Each edge is a yes-or-no variable. A <b>continuous-time Markov chain diffusion</b> starts from random edges, and at each step a network predicts the clean edges. That network is <b>equivariant</b>, meaning its inside moves with the input. Its hidden coordinates rotate with the cities, the features it computes from distances stay the same, and the output reads only those. <b>Five steps</b> are enough, and a decoder, native edge expansion, builds a feasible tour with no 2-opt. The graph, the sampler and the decoder also read only distances, so <b>the whole distribution of solutions is exactly invariant</b>.</p>
     <p class="say"><span class="sec">§6–8</span><span class="cue">[point to the TSP plots, then CVRP bars]</span>
-      Results. On TSP-500 we get <b>0.018 percent in 0.28 seconds</b>, the best gap and the fastest time among diffusion and expansion solvers. TSP-1000 is 0.52 percent, and TSP-10000 is 1.42 percent in 26 seconds. On CVRP we have the <b>lowest gap at every size</b> from 50 to 500 customers, and a partition extension scales it to 2,000.</p>
+      Results. On TSP-500 we get <b>0.018 percent in 0.28 seconds</b>, the best gap and the fastest time among diffusion and expansion solvers, and TSP-10000 is 1.42 percent. On CVRP we have the <b>lowest gap at every size</b> from 50 to 500 customers, and a partition extension scales to 2,000.</p>
     <p class="say"><span class="sec">§9–12</span><span class="cue">[sweep across the right column]</span>
-      The symmetry pays off most in data and robustness. We use <b>33 to 50 percent of the training data</b>. Under spatial shift our gap gets only <b>4 percent worse</b> on average, against 15 percent for GLOP and 133 percent or more for the other diffusion solvers. One model handles vehicle capacities from 10 to 500. And on real TSPLIB instances we have the lowest mean gap, 0.039 percent.</p>
+      This is where orbit sharing pays off, because a local pattern is learned once, not once per orientation. We use only <b>33 to 50 percent of the training data</b>. Under spatial shift our gap gets only <b>4 percent worse</b> on average, against 133 percent or more for the other diffusion solvers. One model covers vehicle capacities from 10 to 500, and on real TSPLIB instances we have the lowest mean gap, 0.039 percent.</p>
     <p class="say key"><span class="sec">Conclusion</span>
-      So the takeaway is: <b>build E(2) into the model rather than learn it.</b> Happy to go deeper into any part.</p>
+      So the takeaway is to <b>build E(2) into the model rather than learn it.</b> Happy to go deeper into any part.</p>
   </div>
 
   <!-- 5 minute -->
   <div class="ver" id="v5">
-    <p class="vmeta">完整版，给感兴趣、想听细节的人。大约 750 个英文词，5 分钟左右。</p>
+    <p class="vmeta">完整版，给感兴趣、想听细节的人。前半段把「概念」页 8 步完整讲一遍，后半段结果从简，细节数字见「数字」页。大约 850 个英文词，5 到 6 分钟。</p>
     <p class="say"><span class="sec">Open</span>
       Hi, thanks for stopping by. I'm Ruogu Chen from the University of Alberta, and this is EDISCO, joint work with Jie Han. Can I ask what you work on?</p>
     <p class="say"><span class="sec">§1</span><span class="cue">[point to the three tours]</span>
-      Let me start with these three pictures. It's the same 100 cities. In the middle I rotated them by 45 degrees, and on the right I reflected them. The best tour is the same tour, with the same length. That's true for any routing problem whose cost depends only on distances, like the traveling salesman problem and capacitated vehicle routing. Rotations, reflections and translations form the <b>Euclidean group E(2)</b>, and they never change the optimal solution.</p>
-    <p class="say"><span class="sec">§1</span>
-      But diffusion solvers like DIFUSCO and T2T take raw coordinates, so for them each rotated copy is a brand-new input. The standard fix is data augmentation or a symmetry loss, which gives approximate invariance at best.</p>
+      Let me start with these three pictures. It's the same 100 cities, rotated by 45 degrees in the middle and reflected on the right. The best tour is the same tour, the same cities in the same order. That holds for any routing problem whose cost depends only on distances, like TSP and CVRP, because rotations, reflections and translations never change distances. Together they form the <b>Euclidean group E(2)</b>. So we want a solver that is <b>invariant</b>. Transform the input, and the output, the tour as a sequence of city indices, doesn't change at all.</p>
+    <p class="say"><span class="sec">§1 → §2</span><span class="cue">[trace a circle with your finger]</span>
+      Take one instance and apply every rotation, reflection and shift. The set of all those copies is its <b>orbit</b>, the standard term from group theory. Rotate a map through every angle and each city sweeps out a circle, like a planet's orbit. Every copy in an orbit is the same problem, so an invariant solver simply gives <b>one answer per orbit</b>.</p>
     <p class="say"><span class="sec">§2</span><span class="cue">[point to the two boxes]</span>
-      We call that <b>orbit sampling</b>. You show the network some rotated copies and hope it learns the symmetry. EDISCO does <b>orbit sharing</b>. One invariant feature map serves the whole orbit, so the symmetry holds exactly, by construction.</p>
+      DIFUSCO and T2T read raw coordinates, so two copies from one orbit look like different inputs. One fix is <b>orbit sampling</b>. You show the network a few copies per orbit through augmentation, or add a loss that asks them to agree, like Sym-NCO. The network only sees samples, so it's only approximately invariant. EDISCO does <b>orbit sharing</b>. The network is designed so every copy in an orbit gets exactly the same features. Nothing has to be learned, and it's exact.</p>
     <p class="say"><span class="sec">§2</span><span class="cue">[point to the bars]</span>
-      Here's the evidence. We randomly rotate, reflect and translate test instances and measure how much the edge probabilities change. For EDISCO it's <b>1.2 times 10 to the minus 7</b>, which is numerical precision. A non-equivariant model changes by almost 0.1, and with augmentation still about 0.02. In this ablation, same model size and greedy decoding on TSP-500, EDISCO gets <b>2.1 percent</b>. Swap in a normal GNN and it nearly triples, to 5.95. Augmentation only recovers about half, 4.1, and the Sym-NCO symmetry loss gives 4.85.</p>
+      Here's the check. Under random transforms, EDISCO's edge probabilities change by <b>10 to the minus 7</b>, numerical precision, against about 0.02 with augmentation. At the same model size on TSP-500, EDISCO gets <b>2.1 percent</b>, a normal GNN 5.95, and augmentation only brings it back to 4.1.</p>
     <p class="say"><span class="sec">§4</span><span class="cue">[point along the strip, left to right]</span>
-      Now, how does it work? This strip is a real run on a TSP-100 instance. At t equals 1 the edges are completely random. Every step, the model cleans them up, and after a few steps we have a tour. Here it reaches a 0.0 percent gap.</p>
+      How does it work? A tour is a matrix of yes-or-no edge decisions. This strip is a real TSP-100 run. We start from random edges, the model cleans them up step by step, and after five steps we have a tour, here at a 0.0 percent gap.</p>
     <p class="say"><span class="sec">§5</span><span class="cue">[point to card A]</span>
-      There are three pieces. First, the diffusion. Each edge is a binary variable, and a <b>continuous-time Markov chain</b> flips edges at a rate beta of t. Because time is continuous, the transition probabilities are in closed form, so in training we can jump straight to any noise level.</p>
+      There are three pieces. First, the diffusion. A <b>continuous-time Markov chain</b> flips edges at a rate beta of t. Because time is continuous, the transition probabilities are in closed form, so in training we jump straight to any noise level and ask the network to recover the clean tour.</p>
     <p class="say"><span class="sec">§5</span><span class="cue">[point to card B]</span>
-      Second, the score network, an <b>E(2)-equivariant graph neural network</b>, or EGNN. Messages only see distances, and coordinates only move along relative vectors. So every hidden feature is invariant, and so are the edge probabilities at the end. Formally, learning happens on a <b>2n minus 3 dimensional quotient</b> instead of all 2n coordinates. In practice, the same local edge neighborhood is represented the same way wherever it sits and however it's turned.</p>
+      Second, the denoising network, which is where the symmetry is built in. It's an <b>E(2)-equivariant graph neural network</b>, or EGNN. Equivariant means the output moves with the input. Positions are equivariant, distances are invariant, and the EGNN carries both. Its hidden coordinates only move along relative vectors between cities, so they rotate with the input. Its messages and edge features read only distances, so they're invariant at every layer, and the output reads only those. So it's <b>equivariant inside and invariant at the output</b>, and every copy in an orbit gets the same features. That's orbit sharing.</p>
+    <p class="say"><span class="sec">§5</span>
+      Formally, we're learning on the quotient space, one point per orbit, which has <b>2n minus 3</b> dimensions instead of 2n. That's only three fewer. The bigger gain is local. The same local edge pattern gets the same features wherever it sits and however it's turned, like a CNN, which doesn't learn a cat separately at every position.</p>
     <p class="say"><span class="sec">§5</span><span class="cue">[point to card C]</span>
-      Third, sampling and decoding. At each step we sample from the <b>exact posterior</b> of the chain, using a multi-step solver called DEIS. Five steps are enough, and you can change the step count without retraining. On TSP-500, 5 steps give 2.10 percent in 0.11 seconds, and 10 steps give 1.99 percent in 0.2 seconds. Then <b>native edge expansion</b> turns probabilities into a tour. It ranks edges by probability over length and adds the best feasible one, checking degree, subtours and, for CVRP, capacity. There's no 2-opt and no external local search.</p>
+      Third, sampling and decoding. Each step samples from the <b>exact posterior</b> of the chain with a multi-step solver, DEIS, so five steps are enough, and the step count can change without retraining. Then <b>native edge expansion</b> ranks edges by probability over length and adds the best feasible one, checking degree, subtours and capacity. No 2-opt and no external search.</p>
     <p class="say key"><span class="sec">§5</span>
-      And because every stage reads only invariant quantities, <b>the whole distribution of solutions is exactly invariant</b>, not just the network. For CVRP, capacity enters only through invariant ratios like demand over capacity, which scale and shift the messages.</p>
-    <p class="say"><span class="sec">§6</span><span class="cue">[point to the two scatter plots, bottom left is best]</span>
-      Results. These plots are gap against time per instance, so bottom left is best. On TSP-500, <b>0.018 percent in 0.28 seconds</b>. On TSP-1000, 0.52 percent in 1.28 seconds. Both are the best gap and the fastest time among diffusion and expansion solvers. TSP-100 matches Concorde, and TSP-10000 is 1.42 percent in 26 seconds.</p>
-    <p class="say"><span class="sec">§7–8</span><span class="cue">[point to the CVRP bars, then the two boxes below]</span>
-      On CVRP we have the <b>lowest gap at every size</b>, from 0.29 percent at 50 customers to 1.70 percent at 500, without any local search, and we're the fastest at 500. For 1,000 and 2,000 customers we make the partition step itself a diffusion model. That gives routes 7.5 and 7.7 percent shorter than LKH-3, slightly better than UDC and 26 to 36 times faster.</p>
-    <p class="say"><span class="sec">§9</span><span class="cue">[point to the sample-efficiency curve]</span>
-      Where the symmetry really pays off is data and robustness. We train on <b>33 to 50 percent of the data</b> the other diffusion solvers use, and this curve shows EDISCO below both non-equivariant variants at every training budget. Even trained on poor heuristic labels, farthest insertion with a 7.5 percent gap, we get 0.82 percent.</p>
-    <p class="say"><span class="sec">§10</span><span class="cue">[point to the four tours and the bars]</span>
-      Under spatial shift, trained on uniform cities and tested on clustered, explosion and implosion layouts, our gap gets only <b>4 percent worse</b> on average. GLOP gets 15 percent worse, and the other diffusion solvers 133 percent or more.</p>
-    <p class="say"><span class="sec">§11</span>
-      Under capacity shift, <b>one capacity-conditioned model</b> covers vehicle capacities from 10 to 500, with gaps from 0.26 to 0.78 percent. Models trained at a single capacity degrade quickly away from it.</p>
-    <p class="say"><span class="sec">§12</span>
-      And on 29 real TSPLIB instances, trained only on random TSP-100, we get the <b>lowest mean gap, 0.039 percent</b>.</p>
+      And since diffusion gives a distribution of solutions, not one answer, the network alone isn't enough. The kNN graph, the sampler and the decoder also read only distances or the network's probabilities. So <b>the whole distribution of solutions is exactly invariant</b>. Same seed, rotated map, same tour.</p>
+    <p class="say"><span class="sec">§6–8</span><span class="cue">[point to the scatter plots, bottom left is best, then the CVRP bars]</span>
+      Results. On TSP-500 we get <b>0.018 percent in 0.28 seconds</b>, the best gap and the fastest time among diffusion and expansion solvers, and TSP-10000 is 1.42 percent in 26 seconds. On CVRP we have the <b>lowest gap at every size</b> from 50 to 500 customers, and a diffusion-based partition scales to 2,000 customers, about 7.5 percent shorter than LKH-3.</p>
+    <p class="say"><span class="sec">§9–12</span><span class="cue">[sweep across the right column]</span>
+      Orbit sharing pays off most in data and robustness. Each local pattern is learned once, so we use only <b>33 to 50 percent of the training data</b>. Under spatial shift our gap gets only <b>4 percent worse</b>, against 133 percent or more for the other diffusion solvers. Those layouts aren't rotations, so that part is an empirical result, not the theorem. One model covers capacities from 10 to 500, and on TSPLIB we have the lowest mean gap.</p>
     <p class="say key"><span class="sec">Conclusion</span><span class="cue">[point to the green box]</span>
-      So the message is: <b>build E(2) into the model rather than learn it.</b> You get exact symmetry, better tours with less data, and robustness under shift. The paper and code are on the QR codes. Any questions?</p>
+      So the message is to <b>build E(2) into the model rather than learn it.</b> You get exact symmetry, better tours with less data, and robustness under shift. The paper and code are on the QR codes. Any questions?</p>
   </div>
 
-  <h2>三句一定要记住 Lines to remember</h2>
+  <h2>四句一定要记住 Lines to remember</h2>
   <div class="card tint">
     <p class="say key" style="margin-bottom:8px">"Rotate the map and the best tour doesn't change. Our solver knows that exactly."</p>
     <p class="say key" style="margin-bottom:8px">"Orbit sharing, not orbit sampling."</p>
+    <p class="say key" style="margin-bottom:8px">"Equivariant inside, invariant at the output."</p>
     <p class="say key" style="margin-bottom:0">"It's exact for the whole distribution, through the sampler and the decoder, not just the network."</p>
   </div>
 
@@ -263,14 +532,28 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   <!-- ---------------- IDEA ---------------- -->
   <details class="qa" data-cat="idea">
     <summary><span class="q"><span class="qn">1</span>What is E(2), and what's the difference between equivariant and invariant here?</span>
-      <span class="gist">E(2) 是平面上的旋转、反射、平移。坐标跟着变是等变，边概率和路线不变是不变。</span></summary>
+      <span class="gist">E(2) 是保持距离的变换：旋转、反射、平移。不变是输出不动，等变是输出跟着动，不变是等变的特例。网络里面坐标等变，出口的边概率不变。</span></summary>
     <div class="a">
-      <p>E(2) is the group of rotations, reflections and translations of the plane. <b>Equivariant</b> means the output moves with the input. Our hidden coordinates rotate when the cities rotate. <b>Invariant</b> means the output doesn't change at all. Our edge probabilities and the final tour, written as node indices, are identical for every rotated, reflected or shifted copy.</p>
+      <p>E(2) is the group of transformations of the plane that keep every distance, meaning rotations, reflections, translations and their combinations.</p>
+      <p>A function is <b>invariant</b> if f(g·c) = f(c), so the output doesn't change at all. Distances, the optimal tour written as city indices, and our edge probabilities are invariant.</p>
+      <p>A function is <b>equivariant</b> if f(g·c) = g·f(c), so the output transforms in the same way as the input. City positions and the relative vectors between cities are equivariant. Invariance is the special case where the transformation on the output side does nothing.</p>
+      <p>EDISCO uses both. Inside the network the hidden coordinates are equivariant, and all scalar features, which are computed from distances, are invariant. The output head reads only the scalar features, so the edge probabilities are invariant. <b>Equivariant inside, invariant at the output.</b></p>
+      <p class="src">Paper: Section 3.3, Corollary 2. 「概念」页第 2 和第 5 步。</p>
     </div>
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">2</span>Augmentation is cheap. Why build the symmetry into the architecture?</span>
+    <summary><span class="q"><span class="qn">2</span>Why do you call it an orbit? What are orbit sampling and orbit sharing?</span>
+      <span class="gist">轨道是一个实例所有变换副本的集合，只做旋转时每个城市画出一个圆。增强只见过轨道上几个点（近似），我们的结构让整条轨道共享同一特征（精确）。</span></summary>
+    <div class="a">
+      <p>The orbit of an instance c is the set of all its transformed copies, G·c = {g·c : g ∈ E(2)}. It's the standard term for a group acting on an object. The intuition comes from rotations. Rotate a map through every angle and each city traces a circle, like a planet's orbit.</p>
+      <p>All copies in one orbit are the same problem, so an invariant solver is exactly one that is constant on each orbit. <b>Orbit sampling</b> is our name for augmentation and symmetry losses. The network sees a few samples from each orbit and learns approximate invariance. <b>Orbit sharing</b> means the architecture applies one scalar feature map to the whole orbit, so the invariance is exact and nothing has to be learned.</p>
+      <p class="src">Paper: Section 2 (Related Work), Corollary 2. 「概念」页第 3 和第 4 步。</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="idea">
+    <summary><span class="q"><span class="qn">3</span>Augmentation is cheap. Why build the symmetry into the architecture?</span>
       <span class="gist">增强只是近似。同样大小的模型，增强只追回一半差距：5.95 → 4.10，EDISCO 2.10。</span></summary>
     <div class="a">
       <p>With augmentation the network still has to <b>learn</b> the symmetry from examples, and with finite training it only gets it approximately. It also spends capacity and data on learning rotations.</p>
@@ -280,17 +563,19 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">3</span>The quotient is only 3 dimensions smaller, 2n−3 instead of 2n. Why are the gains so large?</span>
+    <summary><span class="q"><span class="qn">4</span>The quotient is only 3 dimensions smaller, 2n−3 instead of 2n. Why are the gains so large?</span>
       <span class="gist">命题 1 是整体层面的说法。真正的好处是局部的：同样的局部几何结构在任何位置和朝向都共享同一表示。</span></summary>
     <div class="a">
-      <p>Proposition 1 is the global, formal statement. Learning an invariant function of the whole instance means learning on a (2n−3)-dimensional quotient. The practical benefit is <b>local</b>. Messages depend only on distances, so the same local edge neighborhood gets the same representation wherever it appears and however it's oriented, both inside one instance and across instances.</p>
+      <p>Proposition 1 is the global, formal statement. An invariant function only depends on the orbit, so it is really a function on the quotient space, where each orbit is collapsed to one point. That space has 2n − 3 dimensions. One way to count is to put city 1 at the origin, which uses the two translations, and turn city 2 onto the positive x-axis, which uses the rotation. Reflections are only a discrete choice.</p>
+      <p>The practical benefit is <b>local</b>. Messages depend only on distances, so the same local edge neighborhood gets the same representation wherever it appears and however it's oriented, both inside one instance and across instances.</p>
+      <p>It's the same reason CNNs are data efficient. A convolution uses one filter at every position, so the network doesn't learn a cat separately at every location. EGNN does that for rotations and reflections as well as translations.</p>
       <p>A non-equivariant network has to see each local pattern in many positions and orientations before it treats them alike. That's where the data efficiency comes from. In the sample-efficiency curve EDISCO is below both non-equivariant variants at every training budget.</p>
       <p class="src">Paper: Proposition 1, Corollary 2, Figure 5.</p>
     </div>
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">4</span>What does "distribution-level invariance" mean? Isn't an invariant network enough?</span>
+    <summary><span class="q"><span class="qn">5</span>What does "distribution-level invariance" mean? Isn't an invariant network enough?</span>
       <span class="gist">扩散是生成模型，得到的是解的分布。网络、采样器、kNN 图、解码器每一步都不变，整个分布才不变。</span></summary>
     <div class="a">
       <p>EDISCO is generative. It defines a distribution p(X | cities) over solutions in node-index form. We show p(X | g·c) = p(X | c) for every rotation, reflection or translation g. For that, <b>every stage</b> has to be invariant: the score network, the reverse sampler, the kNN graph and the decoder. An invariant network alone isn't enough, because a sampler or decoder that reads raw coordinates could break the symmetry again.</p>
@@ -299,7 +584,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">5</span>Is it really exact in practice, with floating point?</span>
+    <summary><span class="q"><span class="qn">6</span>Is it really exact in practice, with floating point?</span>
       <span class="gist">数学上精确，数值上 1.2×10⁻⁷，就是数值精度的下限。</span></summary>
     <div class="a">
       <p>It's exact mathematically. Numerically, we measured the mean of the maximum change in any edge probability over 1,280 TSP-100 test instances with 16 random E(2) transforms each. EDISCO gets <b>1.2×10⁻⁷</b>, the numerical precision floor. A non-equivariant model gets 9.4×10⁻², and 1.7×10⁻² with augmentation.</p>
@@ -308,7 +593,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">6</span>★ Equivariant diffusion already exists for molecules and crystals. What's new?</span>
+    <summary><span class="q"><span class="qn">7</span>★ Equivariant diffusion already exists for molecules and crystals. What's new?</span>
       <span class="gist">它们生成连续的几何（原子坐标、晶格）。我们生成离散的边决策，而且不变性要经过稀疏图和带约束的解码器，一直保持到最终可行解。</span></summary>
     <div class="a">
       <p>Yes. Equivariant diffusion is well established for molecules (Hoogeboom et al., E(3) diffusion, ICML 2022) and crystal structures (Lin et al., ICML 2024), and we cite both. Two differences:</p>
@@ -318,7 +603,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">7</span>How is this different from Sym-NCO or POMO-style augmentation?</span>
+    <summary><span class="q"><span class="qn">8</span>How is this different from Sym-NCO or POMO-style augmentation?</span>
       <span class="gist">它们都是 orbit sampling，鼓励不变但不保证。Sym-NCO 的损失在消融里 4.85%，比增强还差。</span></summary>
     <div class="a">
       <p>Both are orbit sampling. Sym-NCO adds a symmetry regularization loss, and POMO-style inference averages over a few augmented copies. They encourage invariance, but the model itself isn't invariant. In our ablation the Sym-NCO loss gives 4.85% on TSP-500 with greedy decoding, worse than plain augmentation (4.10%) and far from EDISCO (2.10%).</p>
@@ -326,7 +611,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">8</span>★ What about scale invariance?</span>
+    <summary><span class="q"><span class="qn">9</span>★ What about scale invariance?</span>
       <span class="gist">先问清是"坐标缩放"还是"问题规模"。缩放：没有内置，输入归一化到单位正方形。规模：没有理论保证，但 TSP-1000 模型在所有其他规模都低于 4.3%。</span></summary>
     <div class="a">
       <p>First ask which one they mean: "Do you mean scaling the coordinates, or changing the number of cities?"</p>
@@ -337,7 +622,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">9</span>What about permuting the node labels?</span>
+    <summary><span class="q"><span class="qn">10</span>What about permuting the node labels?</span>
       <span class="gist">GNN 本身就对节点重排等变。节点编号只在完全相等时打破平局，随机坐标下概率为零。</span></summary>
     <div class="a">
       <p>The model is also permutation equivariant, because it's a graph neural network with shared weights. Relabeling the nodes relabels the predicted edges the same way. Node indices are only used to break exact ties, for equal distances in the kNN graph or equal decoder scores. That's a fixed rule, and with random coordinates ties happen with probability zero.</p>
@@ -345,7 +630,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">10</span>★ How does this relate to geometry-aware discrete MCMC, like EDLP and HiSS?</span>
+    <summary><span class="q"><span class="qn">11</span>★ How does this relate to geometry-aware discrete MCMC, like EDLP and HiSS?</span>
       <span class="gist">它们对单个实例从头跑马尔可夫链，几何指的是能量地形。我们学一个跨实例共享的条件分布，几何指城市坐标本身。</span></summary>
     <div class="a">
       <p>Different "geometry" and a different use case. EDLP and HiSS sample the Boltzmann distribution of <b>one fixed instance</b>. Their geometry is the energy landscape over tours, with flat modes and barriers, and they run a new chain for every instance (their TSP studies use 8 and 14 cities with 10,000 iterations).</p>
@@ -355,7 +640,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="idea">
-    <summary><span class="q"><span class="qn">11</span>Why diffusion for combinatorial optimization at all?</span>
+    <summary><span class="q"><span class="qn">12</span>Why diffusion for combinatorial optimization at all?</span>
       <span class="gist">一个实例常有多个好解，扩散模型能表示这种多峰分布，又能并行预测所有边。</span></summary>
     <div class="a">
       <p>An instance often has several near-optimal tours. A generative model can represent that multimodal distribution instead of averaging the options into one blurry prediction. Diffusion also predicts all edges in parallel, unlike autoregressive models that build the tour city by city, and it currently leads the non-autoregressive family on these benchmarks.</p>
@@ -364,7 +649,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 
   <!-- ---------------- METHOD ---------------- -->
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">12</span>Why a continuous-time Markov chain instead of discrete-time diffusion like DIFUSCO?</span>
+    <summary><span class="q"><span class="qn">13</span>Why a continuous-time Markov chain instead of discrete-time diffusion like DIFUSCO?</span>
       <span class="gist">连续时间有闭式转移概率，推理步数和步长可以随便换、不用重训，还能用多步求解器。5 步 DEIS 0.11 s 对 DIFUSCO 120 步 2.67 s。</span></summary>
     <div class="a">
       <p>A continuous-time chain gives closed-form transition probabilities between any two times. In training we sample X_t directly at any t, and at inference we can choose any schedule <b>without retraining</b>. That lets us bring multi-step ODE-style solvers like DEIS and PNDM to a discrete edge space.</p>
@@ -374,7 +659,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">13</span>★ How exactly does the reverse sampling work?</span>
+    <summary><span class="q"><span class="qn">14</span>★ How exactly does the reverse sampling work?</span>
       <span class="gist">预测干净边 → 平滑最近几次预测 → 每条边从精确的类别后验里采样。最后一步预测交给解码器。</span></summary>
     <div class="a">
       <p>Three steps, repeated T = 5 times:</p>
@@ -388,7 +673,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">14</span>Why DEIS-2 with 5 steps? What about other solvers?</span>
+    <summary><span class="q"><span class="qn">15</span>Why DEIS-2 with 5 steps? What about other solvers?</span>
       <span class="gist">5 步 DEIS-2：2.10%，0.11 s。PNDM-50 略好 1.95% 但慢 9.4 倍。PNDM 5 步只有 5.29%，因为它的历史还没攒够。</span></summary>
     <div class="a">
       <p>On the TSP-500 sweep with greedy decoding and the same trained model, 5-step DEIS-2 gives <b>2.10% in 0.11 s</b>. 10 steps give 1.99% in 0.20 s. PNDM with 50 steps is slightly better at 1.95% but 9.4 times slower. PNDM with only 5 steps gets 5.29%, because its fourth-order smoother needs a history of predictions that isn't available yet. That's why DEIS-2 is the choice in the few-step regime. RK4 and Heun reach about 1.97% to 1.99% with 20 network calls.</p>
@@ -397,7 +682,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">15</span>What goes into the network? Where does the geometry enter?</span>
+    <summary><span class="q"><span class="qn">16</span>What goes into the network? Where does the geometry enter?</span>
       <span class="gist">TSP 节点特征是同一个可学习向量，不含位置。边特征来自带噪边状态。几何只通过距离和相对向量进入。12 层，宽 256，约 5.5M 参数。</span></summary>
     <div class="a">
       <p>For TSP every node starts from <b>one shared learned embedding</b>, so node features carry no position. Edge features start from the noisy edge state X_t. Time enters through a sinusoidal embedding that modulates the edge update. Geometry enters only through <b>pairwise distances</b> in the messages and <b>relative vectors</b> in the coordinate update.</p>
@@ -407,16 +692,17 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">16</span>If the output only reads invariant features, why update coordinates at all?</span>
-      <span class="gist">这是 EGNN 的设计：坐标沿相对向量移动，保持等变，后面的层在更新后的坐标上量距离，表达能力更强。</span></summary>
+    <summary><span class="q"><span class="qn">17</span>If the output only reads invariant features, why keep equivariant coordinates? Why not just feed distances?</span>
+      <span class="gist">只喂距离也是不变的，是可行的设计。EGNN 让坐标沿相对向量逐层更新，后面的层在更新后的位置上量距离，几何特征更丰富。没做纯距离的消融，最接近的证据是步长 α 的消融。</span></summary>
     <div class="a">
-      <p>That's the EGNN design. Coordinates move along relative vectors weighted by invariant scalars, so they stay equivariant, and later layers measure distances on these refined positions. That gives the network richer geometric features without breaking invariance. The output head never reads coordinates directly, only invariant edge states. The step size α = 0.1 and the tanh temperature τ = 10 are ablated in the appendix.</p>
+      <p>Feeding only the distance matrix would also be invariant, and it's a valid design. EGNN keeps one more thing, coordinates that are updated layer by layer along relative vectors, weighted by invariant scalars. They stay equivariant, and later layers measure distances on these refined positions. That gives the network richer geometric features without breaking invariance. The output head never reads the coordinates directly, only invariant edge states.</p>
+      <p>We didn't run a distance-only ablation. The closest evidence is the step-size ablation on TSP-50. With a very small coordinate step, α = 0.01, the gap is 0.08%, against 0.01% at our default α = 0.1. Larger steps, α ≥ 0.2, become unstable. The tanh temperature τ = 10 is ablated as well.</p>
       <p class="src">Paper: Tables 14 to 16.</p>
     </div>
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">17</span>How do you scale to 10,000 cities? Doesn't the kNN graph break invariance?</span>
+    <summary><span class="q"><span class="qn">18</span>How do you scale to 10,000 cities? Doesn't the kNN graph break invariance?</span>
       <span class="gist">kNN 只按距离选邻居，相同距离按编号打破平局，所以图本身不变。显存从 O(n²) 降到 O(kn)，一张 48 GB A6000 就能训到 TSP-10000。</span></summary>
     <div class="a">
       <p>Above 100 nodes we use a k-nearest-neighbor graph, with k = 50 for TSP-500 and k = 100 for TSP-1000 and TSP-10000. Neighbors are chosen by distance, which is invariant, and exact ties are broken by node index. So the graph is identical under any E(2) transform and the proof carries over unchanged. Memory drops from O(n²) to O(kn), and everything trains on <b>one 48 GB RTX A6000</b>, up to TSP-10000.</p>
@@ -424,7 +710,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">18</span>★ How are the feasibility constraints enforced, how often, and at what cost?</span>
+    <summary><span class="q"><span class="qn">19</span>★ How are the feasibility constraints enforced, how often, and at what cost?</span>
       <span class="gist">训练不加约束。最后解码时只做一次：按排序加边，检查度数 ≤ 2、不提前成环（并查集）、CVRP 再查容量。去噪过程中不投影，也不多调网络。</span></summary>
     <div class="a">
       <p>Training doesn't impose constraints, so intermediate noisy states can be infeasible. Feasibility is enforced <b>once, at the end</b>. After the final clean prediction, the decoder adds edges in ranked order and accepts an edge only if both endpoints have degree below two and it doesn't close a subtour early, which we check with union-find. For CVRP it also checks that the route load stays within capacity Q.</p>
@@ -434,7 +720,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">19</span>What is native edge expansion (NEE), and why does it beat 2-opt?</span>
+    <summary><span class="q"><span class="qn">20</span>What is native edge expansion (NEE), and why does it beat 2-opt?</span>
       <span class="gist">按 概率 ÷ 边长 排序，逐条加可行边。TSP-500：贪心 2.10% → NEE 0.018%，好于贪心 + 2-opt 的 0.18%。TSP-1000 两者都是 0.52%，NEE 更慢。</span></summary>
     <div class="a">
       <p>NEE ranks every candidate edge by r_ij = (P_ij + P_ji) / (2(d_ij + ε)), the predicted probability divided by the edge length, and keeps adding the best feasible edge until the tour is complete. Dividing by length favors short edges among the likely ones.</p>
@@ -445,7 +731,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">20</span>★ How much of the improvement comes from the EGNN and how much from NEE?</span>
+    <summary><span class="q"><span class="qn">21</span>★ How much of the improvement comes from the EGNN and how much from NEE?</span>
       <span class="gist">大约 2/3 来自 EGNN，1/3 来自 NEE。TSP-500：EGNN 3.85 个百分点（64.9%），NEE 2.08 个百分点（35.1%）。</span></summary>
     <div class="a">
       <p>About <b>two thirds from the EGNN</b> and one third from NEE.</p>
@@ -455,7 +741,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">21</span>How do you handle CVRP and the vehicle capacity?</span>
+    <summary><span class="q"><span class="qn">22</span>How do you handle CVRP and the vehicle capacity?</span>
       <span class="gist">容量只通过不变的比值进入：d_i/Q、(d_i+d_j)/Q、|d_i−d_j|/Q 和全局 [log λ, Σd_i/Q]，用 FiLM 缩放平移消息。一个模型覆盖 Q = 10 到 500。</span></summary>
     <div class="a">
       <p>Capacity enters only through <b>invariant scalars</b>: d_i / Q per node, (d_i + d_j) / Q and |d_i − d_j| / Q per edge, and a global vector [log λ, Σ d_i / Q], where λ = Q / Q_default. The global vector is embedded and scales and shifts the messages through FiLM. Because all of these are invariant, the distribution stays E(2)-invariant for every fixed capacity.</p>
@@ -465,7 +751,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">22</span>How does CVRP-1000 and 2000 work?</span>
+    <summary><span class="q"><span class="qn">23</span>How does CVRP-1000 and 2000 work?</span>
       <span class="gist">两阶段：先用扩散生成"同一路线"矩阵分组（谱聚类 + 容量调整），再把每组加仓库当小 TSP 用原来的 EDISCO 解。比 LKH-3 短 7.5% / 7.7%，比 UDC 快 36× / 26×。</span></summary>
     <div class="a">
       <p>We follow the divide-and-conquer approach of GLOP and UDC, but make the partition step itself a diffusion model. <b>Stage 1</b> diffuses a same-route indicator A_ij between customers, conditioned on invariant distance and demand features. Spectral clustering and capacity rebalancing then make the clusters feasible. <b>Stage 2</b> solves each cluster plus the depot as a small TSP with the unchanged EDISCO TSP model and NEE. Both stages are invariant, so the whole pipeline is.</p>
@@ -475,7 +761,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">23</span>How is it trained? What labels and how much data?</span>
+    <summary><span class="q"><span class="qn">24</span>How is it trained? What labels and how much data?</span>
       <span class="gist">监督学习，标签来自 Concorde、LKH-3、HGS-CVRP。损失是 (1−√t) 加权交叉熵。数据量是别人的 33%–50%。单张 A6000。</span></summary>
     <div class="a">
       <p>It's supervised on solver labels: Concorde for TSP-100, LKH-3 for TSP-500, 1000 and 10000, and HGS-CVRP for CVRP. The loss is cross-entropy on the clean edges, weighted by (1 − √t) to emphasize low-noise times. We use AdamW with learning rate 2×10⁻⁴ and a cosine schedule.</p>
@@ -486,7 +772,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 
   <!-- ---------------- RESULTS ---------------- -->
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">24</span>Is the timing comparison fair?</span>
+    <summary><span class="q"><span class="qn">25</span>Is the timing comparison fair?</span>
       <span class="gist">所有神经网络基线都在同一台机器上重测：一张 A6000，batch 1，单线程，按 StruDiCO / NEXCO 的协议，各方法用自己的标准解码设置。</span></summary>
     <div class="a">
       <p>We re-measured every neural baseline on the same machine, one RTX A6000 with dual Xeon Gold 5218R CPUs, at <b>batch size 1, single thread</b>, following the StruDiCO and NEXCO protocol. Each method uses its own standard decoding configuration. The exceptions are a few baseline times in the large-CVRP and MIS tables, which are per-instance averages of totals reported in their papers, and the captions say so. Classical solvers run on the same hardware with default settings.</p>
@@ -495,7 +781,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">25</span>Your margins over GenSCO and StruDiCO are small. Is the difference meaningful?</span>
+    <summary><span class="q"><span class="qn">26</span>Your margins over GenSCO and StruDiCO are small. Is the difference meaningful?</span>
       <span class="gist">诚实回答：TSP 上大家都接近最优，差距小。TSP-1000 上和 StruDiCO 的差别在随机种子波动内，算打平。我们的优势是更快、数据更少、不用 2-opt、分布偏移下稳得多。</span></summary>
     <div class="a">
       <p>Honestly, on uniform TSP everyone is close to optimal, so the gap margins are small. At TSP-1000 our 0.52% against StruDiCO's 0.535% is within our seed variation of ±0.03 points, so I'd call that a tie on gap.</p>
@@ -504,7 +790,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">26</span>How much do results vary between runs?</span>
+    <summary><span class="q"><span class="qn">27</span>How much do results vary between runs?</span>
       <span class="gist">5 个随机种子取平均，波动在 ±0.03 个百分点以内。</span></summary>
     <div class="a">
       <p>All EDISCO numbers are averaged over five inference runs with different random seeds. The run-to-run variation in gap is within ±0.03 percentage points.</p>
@@ -513,7 +799,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">27</span>★ What if you have fewer labels, or worse labels?</span>
+    <summary><span class="q"><span class="qn">28</span>★ What if you have fewer labels, or worse labels?</span>
       <span class="gist">只用 10% 的 TSP-50 数据，gap 仍低于 0.07%（DIFUSCO 2.8%，T2T 2.1%）。用最远插入法的差标签（本身差 7.5%），我们 0.82%（DIFUSCO 2.75%，T2T 1.35%）。</span></summary>
     <div class="a">
       <p><b>Fewer labels:</b> with only 10% of the TSP-50 training data, EDISCO stays below a <b>0.07%</b> gap, while DIFUSCO reaches 2.8% and T2T 2.1%.</p>
@@ -523,17 +809,17 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">28</span>Why is it so robust under spatial distribution shift?</span>
+    <summary><span class="q"><span class="qn">29</span>Why is it so robust under spatial distribution shift?</span>
       <span class="gist">不变特征只依赖局部相对几何，不依赖训练分布里"东西通常在哪"。平均退化 4%，GLOP 15%，DIFUSCO 133%，Fast-T2T 1961%。</span></summary>
     <div class="a">
       <p>Following Bi et al. (NeurIPS 2022), we train on uniform TSP-100 and test on Cluster, Explosion and Implosion layouts. Deterioration is the shifted gap divided by the uniform gap, minus one. EDISCO's average deterioration is <b>4%</b>, against 15% for GLOP, 25% for AMDKD+EAS, 133% for DIFUSCO, 687% for T2T and 1961% for Fast-T2T. Its average gap of 0.04% is the lowest too.</p>
-      <p>The reason is that the invariant features depend only on <b>local relative geometry</b>, not on coordinate-frame patterns of the training distribution. A non-equivariant model partly memorizes where things usually are in the unit square.</p>
+      <p>Be careful with the claim. Clustered or exploded layouts are not E(2) transforms, so the theorem doesn't cover them. This is an empirical result. Our explanation is that the invariant features depend only on <b>local relative geometry</b>, not on coordinate-frame patterns of the training distribution, while a non-equivariant model partly memorizes where things usually are in the unit square.</p>
       <p class="src">Paper: Table 2. Uses greedy + 2-opt for EDISCO and the diffusion baselines.</p>
     </div>
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">29</span>Why do CVRP-1000 and 2000 have negative gaps?</span>
+    <summary><span class="q"><span class="qn">30</span>Why do CVRP-1000 and 2000 have negative gaps?</span>
       <span class="gist">这两个规模 HGS 太慢，按 UDC 用默认设置的 LKH-3 作参照。LKH-3 在这里不是最优，所以更短的解就是负 gap。</span></summary>
     <div class="a">
       <p>At 1,000 and 2,000 customers HGS-CVRP is too slow, so following UDC we use LKH-3 with default settings as the reference. LKH-3 isn't optimal at that size, so a shorter solution gives a negative gap. GLOP, UDC and EDISCO are all below LKH-3. The LKH-3 and UDC numbers come from the UDC paper.</p>
@@ -541,7 +827,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">30</span>Why does TSPLIB use sampling and 2-opt instead of NEE?</span>
+    <summary><span class="q"><span class="qn">31</span>Why does TSPLIB use sampling and 2-opt instead of NEE?</span>
       <span class="gist">为了和已发表的 TSPLIB 数字可比，用 T2T 的标准协议：4 次采样 + 2-opt。29 个实例平均 0.039%，最差 d198 0.35%。</span></summary>
     <div class="a">
       <p>To be comparable with published TSPLIB numbers we use the standard protocol of T2T, 4× sampling plus 2-opt. That's 29 instances with 50 to 200 nodes, and the model is trained only on random TSP-100. The mean gap is <b>0.039%</b>, against 0.060% for GenSCO, 0.09% for NEXCO and 0.133% for T2T. All small instances are solved optimally, and every instance stays below 0.4%, the worst being d198 at 0.35%.</p>
@@ -550,7 +836,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">31</span>What do the Steiner tree and MIS experiments show?</span>
+    <summary><span class="q"><span class="qn">32</span>What do the Steiner tree and MIS experiments show?</span>
       <span class="gist">Steiner 树也有 E(2) 对称但解是树：PNDM-50 下 1.53/1.38/1.56%，学习方法中最好。MIS 没有坐标，只测扩散引擎：第二好，仅次于慢得多的 GenSCO。</span></summary>
     <div class="a">
       <p><b>Euclidean Steiner tree</b> is also E(2)-symmetric, but the solution is a tree, not a cycle. We use the same EGNN with a terminal flag and a Kruskal-style decoder. With 50-step PNDM we get <b>1.53%, 1.38% and 1.56%</b> at 10, 20 and 50 terminals, the best among learned solvers (Fast-T2T is about 2.2%).</p>
@@ -560,7 +846,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">32</span>Should I use EDISCO instead of LKH-3 or HGS?</span>
+    <summary><span class="q"><span class="qn">33</span>Should I use EDISCO instead of LKH-3 or HGS?</span>
       <span class="gist">单个实例、时间充裕：LKH-3 / HGS 仍是金标准（也是我们的标签来源）。大量相似实例要快速求解时才有优势：TSP-500 0.28 s 对 LKH-3 4.64 s。</span></summary>
     <div class="a">
       <p>For a single instance with time to spare, LKH-3 and HGS are still the gold standard, and they also provide our training labels. Learned solvers are useful when you solve many similar instances fast. EDISCO gets 0.018% on TSP-500 in 0.28 s against 4.64 s for LKH-3, and 1.70% on CVRP-500 in 0.50 s against 240 s for HGS. At CVRP-1000 and 2000 the partition pipeline also beats default LKH-3 by 7.5% to 7.7%.</p>
@@ -569,7 +855,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
 
   <!-- ---------------- LIMITS ---------------- -->
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">33</span>★ What are the limitations?</span>
+    <summary><span class="q"><span class="qn">34</span>★ What are the limitations?</span>
       <span class="gist">只适用于欧氏问题。非对称和真实路网不在保证范围内。需要求解器标签。规模之间没有理论保证。TSP-1000 上 NEE 比贪心 + 2-opt 慢。</span></summary>
     <div class="a">
       <p><b>1.</b> The guarantee is for Euclidean problems like TSP, CVRP and Steiner trees. For graph problems like MIS or Max-Cut the answer depends on topology, not coordinates, so E(2) adds nothing.<br>
@@ -582,7 +868,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">34</span>What about real road networks or asymmetric costs?</span>
+    <summary><span class="q"><span class="qn">35</span>What about real road networks or asymmetric costs?</span>
       <span class="gist">未来工作：方向性编码器（MatNet、GREAT），或用 Finsler 多维尺度法把非对称代价嵌入成坐标，再研究哪些对称性还成立。</span></summary>
     <div class="a">
       <p>That's future work. Real road costs aren't Euclidean and can be asymmetric. Options include directional encoders such as MatNet and GREAT, or learning coordinates for asymmetric costs, for example with Finsler multidimensional scaling, and then studying which symmetries survive. Closing the gap between synthetic and real data is the main open problem.</p>
@@ -590,7 +876,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">35</span>Does it extend to 3D problems?</span>
+    <summary><span class="q"><span class="qn">36</span>Does it extend to 3D problems?</span>
       <span class="gist">EGNN 对任意维度 E(n) 都成立，所以原则上能直接用到 3D，但我们只做了 2D。</span></summary>
     <div class="a">
       <p>In principle yes. The EGNN is defined for E(n), and distances and relative vectors behave the same way in any dimension. We've only evaluated 2D problems, so I'd say it's a natural extension we haven't tested.</p>
@@ -598,7 +884,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">36</span>★ What if edges carry weights or vectors?</span>
+    <summary><span class="q"><span class="qn">37</span>★ What if edges carry weights or vectors?</span>
       <span class="gist">在 E(2) 下不变的权重直接加进边特征就行。带方向的向量：能用模长、内积等不变量无损表示就不用改，否则要加等变的边通道。</span></summary>
     <div class="a">
       <p>Our edge features are already 64 invariant scalar channels. <b>Weights</b> that don't change under E(2) can simply be added as extra edge inputs, and the invariance argument is unchanged.</p>
@@ -607,7 +893,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">37</span>Do you need optimal labels? Could you train with reinforcement learning?</span>
+    <summary><span class="q"><span class="qn">38</span>Do you need optimal labels? Could you train with reinforcement learning?</span>
       <span class="gist">需要求解器标签，和 DIFUSCO、T2T 一样。数据效率高正是为了降低标签成本。强化学习或自我改进训练还没试过。</span></summary>
     <div class="a">
       <p>Yes, it's supervised on solver labels, like DIFUSCO and T2T. Label cost is real at large sizes, which is one reason data efficiency matters. We use 33% to 50% of the data, and even 10% of the TSP-50 labels keeps the gap below 0.07%. Combining the invariant model with reinforcement learning or self-improvement training could remove the need for labels, but we haven't tried it.</p>
@@ -615,7 +901,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">38</span>Is the code available?</span>
+    <summary><span class="q"><span class="qn">39</span>Is the code available?</span>
       <span class="gist">代码公开在 GitHub，海报上有二维码。仓库里目前没有训练好的模型，需要的话请对方发邮件。</span></summary>
     <div class="a">
       <p>Yes. The training and inference code is at <b>github.com/ValleyC/EDISCO</b>, and the paper is at <b>arxiv.org/abs/2610.04953</b>. Both QR codes are on the poster. Trained checkpoints aren't in the repository yet, so if you need one, please email me.</p>
@@ -776,14 +1062,23 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.8em;color:va
   // tabs
   var tabs=[].slice.call(document.querySelectorAll('.tab'));
   function show(id){
-    if(!document.getElementById(id)) id='script';
+    var el=document.getElementById(id);
+    if(!el||!el.classList.contains('panel')) id='concepts';
     tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===id?'true':'false')});
     [].forEach.call(document.querySelectorAll('.panel'),function(p){p.classList.toggle('on',p.id===id)});
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){
     show(t.dataset.tab); history.replaceState(null,'','#'+t.dataset.tab); window.scrollTo(0,0);
   })});
-  show((location.hash||'#script').slice(1));
+  var h=(location.hash||'#concepts').slice(1), he=document.getElementById(h);
+  if(he&&!he.classList.contains('panel')&&he.closest('.panel')){show(he.closest('.panel').id);setTimeout(function(){he.scrollIntoView()},0)}
+  else show(h);
+
+  // jump links inside a panel, keep the tab hash
+  [].forEach.call(document.querySelectorAll('a[data-jump]'),function(a){a.addEventListener('click',function(e){
+    var t=document.getElementById(a.getAttribute('href').slice(1)); if(!t) return;
+    e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'});
+  })});
 
   // script length
   var vbtn=[].slice.call(document.querySelectorAll('.seg button'));
