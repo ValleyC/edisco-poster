@@ -345,7 +345,8 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
       <li><b>节点特征 h<sub>i</sub>、边特征 e<sub>ij</sub>、消息 m<sub>ij</sub>，不变。</b>它们只读距离 ‖x<sub>i</sub> − x<sub>j</sub>‖，而距离不随 E(2) 改变。</li>
     </ul>
     <p>输出层只读不变的边特征，所以边概率不变。一句话就是<b>里面等变，出口不变</b>。这正好实现了上一步的 orbit sharing：同一条轨道上的每个副本，在每一层都得到同一组不变特征（论文 Corollary 2）。</p>
-    <p class="zh">为什么不干脆只喂距离矩阵？那样也是不变的，是可行的设计。EGNN 多保留一份逐层更新的等变坐标，后面的层可以在更新后的位置上重新量距离，得到更丰富的几何特征，同时不破坏不变性。见问答第 17 题。</p>
+    <p><b>整个网络里只有"坐标"这一类量是等变的</b>：输入的城市坐标 c<sub>i</sub>、每层的隐藏坐标 x<sub>i</sub>，以及由它们相减得到的向量 x<sub>j</sub> − x<sub>i</sub> 和 Δx<sub>i</sub>（这些向量跟着旋转和反射，平移会抵消）。其余全部不变：h<sub>i</sub>、e<sub>ij</sub>、m<sub>ij</sub>、w<sub>ij</sub>、距离、边概率、带噪边 X<sub>t</sub>（用城市编号表示，本来就不受坐标变换影响）、CVRP 的 d<sub>i</sub>/Q。坐标只在坐标更新里用，进 MLP 之前一律先变成距离。</p>
+    <p class="zh">为什么不干脆只喂距离矩阵？那样也是精确不变的，而且不丢信息。EDISCO 第一层其实就只看距离，EGNN 在此之上多了一条逐层更新的坐标通道。完整回答见问答第 17 题。</p>
     <p class="how"><span class="lab">怎么说</span>"Invariant means the output stays put. Equivariant means it moves with the input. Inside our network the hidden coordinates are equivariant, they rotate with the cities. Everything computed from distances is invariant. The output reads only the invariant part, so the edge probabilities are the same across the whole orbit. Equivariant inside, invariant at the output."</p>
     <p class="so"><span class="lab">所以</span>对称性被精确地造进了网络。那它为什么能带来这么大的提升？</p>
   </div>
@@ -947,12 +948,15 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">17</span>If the output only reads invariant features, why keep equivariant coordinates? Why not just feed distances?</span>
-      <span class="gist">只喂距离也是不变的，是可行的设计。EGNN 让坐标沿相对向量逐层更新，后面的层在更新后的位置上量距离，几何特征更丰富。没做纯距离的消融，最接近的证据是步长 α 的消融。</span></summary>
+    <summary><span class="q"><span class="qn">17</span>Why not just feed the distance matrix? That's invariant too. Why keep equivariant coordinates?</span>
+      <span class="gist">先承认：只给距离矩阵也精确不变，而且距离矩阵不丢信息（它把城市确定到只差一个 E(2) 变换）。现有方法的问题是额外读了原始坐标。EDISCO 第一层其实就只看距离，EGNN 在此之上加了一条逐层更新的坐标通道。没做纯距离消融，要老实说。</span></summary>
     <div class="a">
-      <p>Feeding only the distance matrix would also be invariant, and it's a valid design. EGNN keeps one more thing, coordinates that are updated layer by layer along relative vectors, weighted by invariant scalars. They stay equivariant, and later layers measure distances on these refined positions. That gives the network richer geometric features without breaking invariance. The output head never reads the coordinates directly, only invariant edge states.</p>
-      <p>We didn't run a distance-only ablation. The closest evidence is the step-size ablation on TSP-50. With a very small coordinate step, α = 0.01, the gap is 0.08%, against 0.01% at our default α = 0.1. Larger steps, α ≥ 0.2, become unstable. The tanh temperature τ = 10 is ablated as well.</p>
-      <p class="src">Paper: Tables 14 to 16.</p>
+      <p><b>Concede first.</b> Yes, a network that only reads the distance matrix is also exactly invariant, so it also gets orbit sharing. And the distance matrix loses nothing. In the plane, all pairwise distances determine the cities up to a rotation, reflection and translation, so the distance matrix is exactly a point of the quotient.</p>
+      <p><b>What breaks the symmetry in prior work is the raw coordinates.</b> DIFUSCO, for example, initializes node features with sinusoidal features of the node coordinates (its appendix). EDISCO's first layer is in fact distance-only. Node features start from one shared embedding and messages read only ‖x<sub>i</sub> − x<sub>j</sub>‖.</p>
+      <p><b>What the coordinates add.</b> EGNN keeps one equivariant channel, coordinates that move along relative vectors layer by layer. Later layers measure distances on these refined positions, which are learned invariant features beyond the fixed input distances. On a sparse kNN graph, node i sees its distances to j and to k but not necessarily the distance between j and k, so it can't tell their directions apart. The coordinate update folds direction information into positions, and later layers can use it. That last point is our intuition, not something the paper proves.</p>
+      <p><b>Be honest about evidence.</b> We didn't run a pure distance-only ablation. The closest evidence is the step-size ablation on TSP-50. With a ten times smaller coordinate step, α = 0.01, the gap is 0.08%, against 0.01% at α = 0.1. That's indirect, small-scale evidence. Larger steps, α ≥ 0.2, become unstable.</p>
+      <p><b>If they push "so the contribution is just using distances?":</b> The contribution is invariance of the whole generated distribution, through sparsification, sampling and decoding, and showing that orbit sharing beats orbit sampling. The invariant network is one component, and EGNN is our choice for it.</p>
+      <p class="src">Paper: Equations 7 and 8, Tables 14 to 16. DIFUSCO appendix (network details).</p>
     </div>
   </details>
 
