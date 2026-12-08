@@ -210,7 +210,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </div>
 
   <div class="card tint">
-    <p style="margin:0"><b>本页四个部分</b>：第一部分对称性（上面 8 步），第二部分扩散流程，<a href="#f0" data-jump>第三部分海报第 5 节公式逐条讲</a>，<a href="#ct" data-jump>第四部分连续时间和离散时间</a>，最后是术语表。</p>
+    <p style="margin:0"><b>本页四个部分</b>：第一部分对称性（上面 8 步），第二部分扩散流程，<a href="#f0" data-jump>第三部分海报第 5 节公式逐条讲</a>，<a href="#ct" data-jump>第四部分连续时间、离散时间和 flow matching</a>，最后是术语表。</p>
   </div>
 
   <h2>第一部分 对称性 Symmetry</h2>
@@ -347,7 +347,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
     <p>输出层只读不变的边特征，所以边概率不变。一句话就是<b>里面等变，出口不变</b>。这正好实现了上一步的 orbit sharing：同一条轨道上的每个副本，在每一层都得到同一组不变特征（论文 Corollary 2）。</p>
     <p><b>整个网络里只有"坐标"这一类量是等变的</b>：输入的城市坐标 c<sub>i</sub>、每层的隐藏坐标 x<sub>i</sub>，以及由它们相减得到的向量 x<sub>j</sub> − x<sub>i</sub> 和 Δx<sub>i</sub>（这些向量跟着旋转和反射，平移会抵消）。其余全部不变：h<sub>i</sub>、e<sub>ij</sub>、m<sub>ij</sub>、w<sub>ij</sub>、距离、边概率、带噪边 X<sub>t</sub>（用城市编号表示，本来就不受坐标变换影响）、CVRP 的 d<sub>i</sub>/Q。坐标只在坐标更新里用，进 MLP 之前一律先变成距离。</p>
     <p class="zh">不用原始坐标会不会丢信息？只丢问题不关心的部分。2n 个坐标数 = 形状（2n − 3 个数）+ 摆放（位置 2 个、朝向 1 个，再加是否镜像）。完整的距离矩阵保留全部形状，只丢掉摆放，而路线长度只取决于形状。稀疏 kNN 图上信息多半仍然在，只是分散在很多条边里，难点变成网络能不能方便地用上，这正是坐标通道帮忙的地方。</p>
-    <p class="zh">为什么不干脆只喂距离矩阵？那样也是精确不变的，而且不丢信息。EDISCO 第一层其实就只看距离，EGNN 在此之上多了一条逐层更新的坐标通道。完整回答见问答第 17 题。</p>
+    <p class="zh">为什么不干脆只喂距离矩阵？那样也是精确不变的，而且不丢信息。EDISCO 第一层其实就只看距离，EGNN 在此之上多了一条逐层更新的坐标通道。完整回答见问答第 18 题。</p>
     <p class="how"><span class="lab">怎么说</span>"Invariant means the output stays put. Equivariant means it moves with the input. Inside our network the hidden coordinates are equivariant, they rotate with the cities. Everything computed from distances is invariant. The output reads only the invariant part, so the edge probabilities are the same across the whole orbit. Equivariant inside, invariant at the output."</p>
     <p class="so"><span class="lab">所以</span>对称性被精确地造进了网络。那它为什么能带来这么大的提升？</p>
   </div>
@@ -692,7 +692,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
     </ol>
   </div>
 
-  <h2 id="ct" class="step">第四部分 连续时间和离散时间 Continuous vs. discrete time</h2>
+  <h2 id="ct" class="step">第四部分 连续时间、离散时间和 flow matching Continuous vs. discrete time</h2>
   <div class="card">
     <p style="margin-top:0">两者都是给边加 0/1 翻转噪声，再训练网络一步步去噪，反向一步的公式结构也一样。<b>区别只在"时间"怎么定义。</b></p>
     <div class="tw"><table class="ctt">
@@ -717,6 +717,20 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
 
     <p class="warn"><b>要老实说的地方</b>：DIFUSCO 推理时也能跳步（它论文 3.3 节的 denoising schedule），而且对这种简单的二值噪声，离散矩阵连乘其实也能写出闭式。所以区别不是"能不能"，而是连续时间让任意网格和多步求解器变得自然，不需要专门处理。另外，表 10 里 EDISCO 5 步 0.11 s 对 DIFUSCO 120 步 2.67 s，是双方各自默认配置的比较，速度差同时来自网络、求解器和步数，不全是"连续时间"的功劳。</p>
     <p class="how"><span class="lab">怎么说</span>"Discrete-time diffusion like DIFUSCO trains on a fixed grid of a thousand steps. We define the noise as a rate in continuous time. The transition between any two times then has a closed form, the model is trained at every t, and we can pick any sampling schedule, like five DEIS steps, without retraining."</p>
+    <p class="sub3">和 flow matching 的关系</p>
+    <p>"连续"有两种意思，常被混在一起：<b>时间</b>连续，和<b>状态</b>连续。按这两条分，四类方法是：</p>
+    <div class="tw"><table class="ctt">
+      <tr><th></th><th>状态离散（边只取 0、1）</th><th>状态连续（边是实数）</th></tr>
+      <tr><td><b>时间离散</b></td><td>DIFUSCO、T2T（伯努利翻转噪声）</td><td>DIFUSCO 的高斯噪声版本</td></tr>
+      <tr><td><b>时间连续</b></td><td><b>EDISCO</b>、离散 flow matching</td><td>flow matching、rectified flow（GenSCO 用的就是这个）</td></tr>
+    </table></div>
+    <ol class="tight">
+      <li><b>普通 flow matching</b>：在实数空间里学一个速度场，沿常微分方程把噪声搬到数据。用在我们的问题上，要把 0/1 边放松成实数，最后再取整。DIFUSCO 在 TSP-50 和 TSP-100 上比过伯努利噪声和高斯噪声，步数多于 5 时离散版明显更好。</li>
+      <li><b>离散 flow matching</b>（Campbell et al. 和 Gat et al.，2024）：也是连续时间马尔可夫链，和我们是同一族。我们的加噪边际 P(x<sub>t</sub> = x<sub>0</sub>) = ½ + ½e<sup>−2B(t)</sup>，可以改写成"以 e<sup>−2B(t)</sup> 的权重保留干净值，其余是一枚公平硬币"，这正是它的均匀混合路径。训练同样是对干净边做交叉熵。</li>
+      <li><b>真正的区别</b>：我们先定加噪速率 β(t)，再推出路径。离散 flow matching 先定路径，再推出速率。采样时它通常按速率走 Euler 步，误差和步长同阶。我们按公式 12 的精确后验走，给定网络预测时这一步没有近似，再加 DEIS 平滑，所以 5 大步就够。另外它习惯 t = 0 是噪声，我们 t = 0 是干净的，方向相反。</li>
+    </ol>
+    <p class="warn"><b>要老实说的地方</b>：我们没有跑过 flow matching 版本的 EDISCO。GenSCO 用 rectified flow，在表 1 里比我们慢、gap 略差，但它还叠加了 10 轮局部搜索，不能当作干净的对比。在 MIS 上 GenSCO 比我们好。</p>
+    <p class="how"><span class="lab">怎么说</span>"Our chain is continuous in time but discrete in state, every edge is always 0 or 1. Standard flow matching is continuous in both, so you'd have to relax and round the edges. Discrete flow matching is essentially our family, our noise path is its uniform mixture path. And the symmetry doesn't depend on the generative framework, so the same EGNN would work with flow matching too."</p>
   </div>
 
   <h2>术语表 Glossary</h2>
@@ -997,7 +1011,21 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">14</span>★ How exactly does the reverse sampling work?</span>
+    <summary><span class="q"><span class="qn">14</span>★ Why not flow matching? How is your continuous-time chain different from flow matching?</span>
+      <span class="gist">先分清"时间连续"和"状态连续"。我们是时间连续、状态离散（边只取 0 或 1）。普通 flow matching 两者都连续，要把边放松成实数最后再取整。离散 flow matching 和我们是同一族：都是 CTMC，都用交叉熵预测干净边，我们的加噪路径就是它的均匀混合路径。对称性和用哪种生成框架无关。</span></summary>
+    <div class="a">
+      <p><b>Two different things are called flow matching.</b> Standard flow matching, or rectified flow, works in continuous space. It learns a velocity field and moves noise to data along an ODE. Our variables are 0/1 edges, so to use it you'd relax the edges to real numbers and round at the end. Our chain is continuous in <b>time</b> but discrete in <b>state</b>. Every edge is always exactly 0 or 1.</p>
+      <p><b>Discrete flow matching</b>, from Campbell et al. and Gat et al. in 2024, is also a continuous-time Markov chain, so it's essentially our family. Our forward marginal mixes the clean edge with a fair coin, with weight e<sup>−2B(t)</sup> on the clean edge. That's exactly their mixture path with a uniform source. Training is the same too, cross-entropy on the clean edges. The differences are in parameterization and sampling. We fix the noise rate and get the path in closed form, they fix the path and derive the rate. Their standard sampler is an Euler step on the rate, which is first-order in the step size. Ours samples the exact posterior for a given prediction, with DEIS smoothing, so five large steps are enough.</p>
+      <p><b>The main point: the symmetry doesn't depend on the generative framework.</b> Our invariance result needs an invariant network, plus a sampler and decoder that only read distances and the network's probabilities. Edge variables don't rotate, so you could train the same EGNN with flow matching and the guarantee would still hold. The paper lists flow matching as complementary for this reason.</p>
+      <p><b>Evidence in combinatorial optimization:</b> DIFUSCO compared Bernoulli noise with Gaussian noise on TSP-50 and TSP-100, and the discrete version was clearly better beyond 5 steps. GenSCO uses rectified flow. In our Table 1 it gets 0.023% in 1.10 s on TSP-500 against our 0.018% in 0.28 s, and 0.559% in 3.50 s on TSP-1000 against our 0.52% in 1.28 s. But GenSCO also runs ten search cycles with local search, so that's not a clean flow-matching ablation, and on MIS GenSCO is ahead of us.</p>
+      <p><b>Why we kept the chain:</b> it uses the same Bernoulli flip noise as DIFUSCO and T2T, so the comparison isolates the symmetry. Two-state transitions have a closed form, and the posterior step is exact.</p>
+      <p><b>If they push:</b> "We haven't run a flow-matching version of EDISCO, and that's a fair ablation. I'd expect discrete flow matching to perform about the same, since it's the same family, and the symmetry gain should carry over."</p>
+      <p class="src">论文：附录相关工作 "Discrete diffusion and flow-based generative models" 段，表 1（GenSCO），MIS 表。DIFUSCO 第 4.2 节。Campbell et al., ICML 2024, 第 3.1 节。「概念」页第四部分。</p>
+    </div>
+  </details>
+
+  <details class="qa" data-cat="method">
+    <summary><span class="q"><span class="qn">15</span>★ How exactly does the reverse sampling work?</span>
       <span class="gist">预测干净边 → 平滑最近几次预测 → 每条边从精确的类别后验里采样。最后一步预测交给解码器。</span></summary>
     <div class="a">
       <p>Three steps, repeated T = 5 times:</p>
@@ -1011,7 +1039,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">15</span>Why DEIS-2 with 5 steps? What about other solvers?</span>
+    <summary><span class="q"><span class="qn">16</span>Why DEIS-2 with 5 steps? What about other solvers?</span>
       <span class="gist">5 步 DEIS-2：2.10%，0.11 s。PNDM-50 略好 1.95% 但慢 9.4 倍。PNDM 5 步只有 5.29%，因为它的历史还没攒够。</span></summary>
     <div class="a">
       <p>On the TSP-500 sweep with greedy decoding and the same trained model, 5-step DEIS-2 gives <b>2.10% in 0.11 s</b>. 10 steps give 1.99% in 0.20 s. PNDM with 50 steps is slightly better at 1.95% but 9.4 times slower. PNDM with only 5 steps gets 5.29%, because its fourth-order smoother needs a history of predictions that isn't available yet. That's why DEIS-2 is the choice in the few-step regime. RK4 and Heun reach about 1.97% to 1.99% with 20 network calls.</p>
@@ -1020,7 +1048,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">16</span>What goes into the network? Where does the geometry enter?</span>
+    <summary><span class="q"><span class="qn">17</span>What goes into the network? Where does the geometry enter?</span>
       <span class="gist">TSP 节点特征是同一个可学习向量，不含位置。边特征来自带噪边状态。几何只通过距离和相对向量进入。12 层，宽 256，约 5.5M 参数。</span></summary>
     <div class="a">
       <p>For TSP every node starts from <b>one shared learned embedding</b>, so node features carry no position. Edge features start from the noisy edge state X_t. Time enters through a sinusoidal embedding that modulates the edge update. Geometry enters only through <b>pairwise distances</b> in the messages and <b>relative vectors</b> in the coordinate update.</p>
@@ -1030,7 +1058,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">17</span>Why not just feed the distance matrix? That's invariant too. Why keep equivariant coordinates?</span>
+    <summary><span class="q"><span class="qn">18</span>Why not just feed the distance matrix? That's invariant too. Why keep equivariant coordinates?</span>
       <span class="gist">先承认：只给距离矩阵也精确不变，而且距离矩阵不丢信息（它把城市确定到只差一个 E(2) 变换）。现有方法的问题是额外读了原始坐标。EDISCO 第一层其实就只看距离，EGNN 在此之上加了一条逐层更新的坐标通道。没做纯距离消融，要老实说。</span></summary>
     <div class="a">
       <p><b>Concede first.</b> Yes, a network that only reads the distance matrix is also exactly invariant, so it also gets orbit sharing. And the distance matrix loses nothing. In the plane, all pairwise distances determine the cities up to a rotation, reflection and translation, so the distance matrix is exactly a point of the quotient.</p>
@@ -1044,7 +1072,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">18</span>How do you scale to 10,000 cities? Doesn't the kNN graph break invariance?</span>
+    <summary><span class="q"><span class="qn">19</span>How do you scale to 10,000 cities? Doesn't the kNN graph break invariance?</span>
       <span class="gist">kNN 只按距离选邻居，相同距离按编号打破平局，所以图本身不变。显存从 O(n²) 降到 O(kn)，一张 48 GB A6000 就能训到 TSP-10000。</span></summary>
     <div class="a">
       <p>Above 100 nodes we use a k-nearest-neighbor graph, with k = 50 for TSP-500 and k = 100 for TSP-1000 and TSP-10000. Neighbors are chosen by distance, which is invariant, and exact ties are broken by node index. So the graph is identical under any E(2) transform and the proof carries over unchanged. Memory drops from O(n²) to O(kn), and everything trains on <b>one 48 GB RTX A6000</b>, up to TSP-10000.</p>
@@ -1052,7 +1080,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">19</span>★ How are the feasibility constraints enforced, how often, and at what cost?</span>
+    <summary><span class="q"><span class="qn">20</span>★ How are the feasibility constraints enforced, how often, and at what cost?</span>
       <span class="gist">训练不加约束。最后解码时只做一次：按排序加边，检查度数 ≤ 2、不提前成环（并查集）、CVRP 再查容量。去噪过程中不投影，也不多调网络。</span></summary>
     <div class="a">
       <p>Training doesn't impose constraints, so intermediate noisy states can be infeasible. Feasibility is enforced <b>once, at the end</b>. After the final clean prediction, the decoder adds edges in ranked order and accepts an edge only if both endpoints have degree below two and it doesn't close a subtour early, which we check with union-find. For CVRP it also checks that the route load stays within capacity Q.</p>
@@ -1062,7 +1090,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">20</span>What is native edge expansion (NEE), and why does it beat 2-opt?</span>
+    <summary><span class="q"><span class="qn">21</span>What is native edge expansion (NEE), and why does it beat 2-opt?</span>
       <span class="gist">按 概率 ÷ 边长 排序，逐条加可行边。TSP-500：贪心 2.10% → NEE 0.018%，好于贪心 + 2-opt 的 0.18%。TSP-1000 两者都是 0.52%，NEE 更慢。</span></summary>
     <div class="a">
       <p>NEE ranks every candidate edge by r_ij = (P_ij + P_ji) / (2(d_ij + ε)), the predicted probability divided by the edge length, and keeps adding the best feasible edge until the tour is complete. Dividing by length favors short edges among the likely ones.</p>
@@ -1073,7 +1101,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">21</span>★ How much of the improvement comes from the EGNN and how much from NEE?</span>
+    <summary><span class="q"><span class="qn">22</span>★ How much of the improvement comes from the EGNN and how much from NEE?</span>
       <span class="gist">大约 2/3 来自 EGNN，1/3 来自 NEE。TSP-500：EGNN 3.85 个百分点（64.9%），NEE 2.08 个百分点（35.1%）。</span></summary>
     <div class="a">
       <p>About <b>two thirds from the EGNN</b> and one third from NEE.</p>
@@ -1083,7 +1111,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">22</span>How do you handle CVRP and the vehicle capacity?</span>
+    <summary><span class="q"><span class="qn">23</span>How do you handle CVRP and the vehicle capacity?</span>
       <span class="gist">容量只通过不变的比值进入：d_i/Q、(d_i+d_j)/Q、|d_i−d_j|/Q 和全局 [log λ, Σd_i/Q]，用 FiLM 缩放平移消息。一个模型覆盖 Q = 10 到 500。</span></summary>
     <div class="a">
       <p>Capacity enters only through <b>invariant scalars</b>: d_i / Q per node, (d_i + d_j) / Q and |d_i − d_j| / Q per edge, and a global vector [log λ, Σ d_i / Q], where λ = Q / Q_default. The global vector is embedded and scales and shifts the messages through FiLM. Because all of these are invariant, the distribution stays E(2)-invariant for every fixed capacity.</p>
@@ -1093,7 +1121,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">23</span>How does CVRP-1000 and 2000 work?</span>
+    <summary><span class="q"><span class="qn">24</span>How does CVRP-1000 and 2000 work?</span>
       <span class="gist">两阶段：先用扩散生成"同一路线"矩阵分组（谱聚类 + 容量调整），再把每组加仓库当小 TSP 用原来的 EDISCO 解。比 LKH-3 短 7.5% / 7.7%，比 UDC 快 36× / 26×。</span></summary>
     <div class="a">
       <p>We follow the divide-and-conquer approach of GLOP and UDC, but make the partition step itself a diffusion model. <b>Stage 1</b> diffuses a same-route indicator A_ij between customers, conditioned on invariant distance and demand features. Spectral clustering and capacity rebalancing then make the clusters feasible. <b>Stage 2</b> solves each cluster plus the depot as a small TSP with the unchanged EDISCO TSP model and NEE. Both stages are invariant, so the whole pipeline is.</p>
@@ -1103,7 +1131,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="method">
-    <summary><span class="q"><span class="qn">24</span>How is it trained? What labels and how much data?</span>
+    <summary><span class="q"><span class="qn">25</span>How is it trained? What labels and how much data?</span>
       <span class="gist">监督学习，标签来自 Concorde、LKH-3、HGS-CVRP。损失是 (1−√t) 加权交叉熵。数据量是别人的 33%–50%。单张 A6000。</span></summary>
     <div class="a">
       <p>It's supervised on solver labels: Concorde for TSP-100, LKH-3 for TSP-500, 1000 and 10000, and HGS-CVRP for CVRP. The loss is cross-entropy on the clean edges, weighted by (1 − √t) to emphasize low-noise times. We use AdamW with learning rate 2×10⁻⁴ and a cosine schedule.</p>
@@ -1114,7 +1142,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
 
   <!-- ---------------- RESULTS ---------------- -->
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">25</span>Is the timing comparison fair?</span>
+    <summary><span class="q"><span class="qn">26</span>Is the timing comparison fair?</span>
       <span class="gist">所有神经网络基线都在同一台机器上重测：一张 A6000，batch 1，单线程，按 StruDiCO / NEXCO 的协议，各方法用自己的标准解码设置。</span></summary>
     <div class="a">
       <p>We re-measured every neural baseline on the same machine, one RTX A6000 with dual Xeon Gold 5218R CPUs, at <b>batch size 1, single thread</b>, following the StruDiCO and NEXCO protocol. Each method uses its own standard decoding configuration. The exceptions are a few baseline times in the large-CVRP and MIS tables, which are per-instance averages of totals reported in their papers, and the captions say so. Classical solvers run on the same hardware with default settings.</p>
@@ -1123,7 +1151,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">26</span>Your margins over GenSCO and StruDiCO are small. Is the difference meaningful?</span>
+    <summary><span class="q"><span class="qn">27</span>Your margins over GenSCO and StruDiCO are small. Is the difference meaningful?</span>
       <span class="gist">诚实回答：TSP 上大家都接近最优，差距小。TSP-1000 上和 StruDiCO 的差别在随机种子波动内，算打平。我们的优势是更快、数据更少、不用 2-opt、分布偏移下稳得多。</span></summary>
     <div class="a">
       <p>Honestly, on uniform TSP everyone is close to optimal, so the gap margins are small. At TSP-1000 our 0.52% against StruDiCO's 0.535% is within our seed variation of ±0.03 points, so I'd call that a tie on gap.</p>
@@ -1132,7 +1160,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">27</span>How much do results vary between runs?</span>
+    <summary><span class="q"><span class="qn">28</span>How much do results vary between runs?</span>
       <span class="gist">5 个随机种子取平均，波动在 ±0.03 个百分点以内。</span></summary>
     <div class="a">
       <p>All EDISCO numbers are averaged over five inference runs with different random seeds. The run-to-run variation in gap is within ±0.03 percentage points.</p>
@@ -1141,7 +1169,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">28</span>★ What if you have fewer labels, or worse labels?</span>
+    <summary><span class="q"><span class="qn">29</span>★ What if you have fewer labels, or worse labels?</span>
       <span class="gist">只用 10% 的 TSP-50 数据，gap 仍低于 0.07%（DIFUSCO 2.8%，T2T 2.1%）。用最远插入法的差标签（本身差 7.5%），我们 0.82%（DIFUSCO 2.75%，T2T 1.35%）。</span></summary>
     <div class="a">
       <p><b>Fewer labels:</b> with only 10% of the TSP-50 training data, EDISCO stays below a <b>0.07%</b> gap, while DIFUSCO reaches 2.8% and T2T 2.1%.</p>
@@ -1151,7 +1179,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">29</span>Why is it so robust under spatial distribution shift?</span>
+    <summary><span class="q"><span class="qn">30</span>Why is it so robust under spatial distribution shift?</span>
       <span class="gist">不变特征只依赖局部相对几何，不依赖训练分布里"东西通常在哪"。平均退化 4%，GLOP 15%，DIFUSCO 133%，Fast-T2T 1961%。</span></summary>
     <div class="a">
       <p>Following Bi et al. (NeurIPS 2022), we train on uniform TSP-100 and test on Cluster, Explosion and Implosion layouts. Deterioration is the shifted gap divided by the uniform gap, minus one. EDISCO's average deterioration is <b>4%</b>, against 15% for GLOP, 25% for AMDKD+EAS, 133% for DIFUSCO, 687% for T2T and 1961% for Fast-T2T. Its average gap of 0.04% is the lowest too.</p>
@@ -1161,7 +1189,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">30</span>Why do CVRP-1000 and 2000 have negative gaps?</span>
+    <summary><span class="q"><span class="qn">31</span>Why do CVRP-1000 and 2000 have negative gaps?</span>
       <span class="gist">这两个规模 HGS 太慢，按 UDC 用默认设置的 LKH-3 作参照。LKH-3 在这里不是最优，所以更短的解就是负 gap。</span></summary>
     <div class="a">
       <p>At 1,000 and 2,000 customers HGS-CVRP is too slow, so following UDC we use LKH-3 with default settings as the reference. LKH-3 isn't optimal at that size, so a shorter solution gives a negative gap. GLOP, UDC and EDISCO are all below LKH-3. The LKH-3 and UDC numbers come from the UDC paper.</p>
@@ -1169,7 +1197,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">31</span>Why does TSPLIB use sampling and 2-opt instead of NEE?</span>
+    <summary><span class="q"><span class="qn">32</span>Why does TSPLIB use sampling and 2-opt instead of NEE?</span>
       <span class="gist">为了和已发表的 TSPLIB 数字可比，用 T2T 的标准协议：4 次采样 + 2-opt。29 个实例平均 0.039%，最差 d198 0.35%。</span></summary>
     <div class="a">
       <p>To be comparable with published TSPLIB numbers we use the standard protocol of T2T, 4× sampling plus 2-opt. That's 29 instances with 50 to 200 nodes, and the model is trained only on random TSP-100. The mean gap is <b>0.039%</b>, against 0.060% for GenSCO, 0.09% for NEXCO and 0.133% for T2T. All small instances are solved optimally, and every instance stays below 0.4%, the worst being d198 at 0.35%.</p>
@@ -1178,7 +1206,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">32</span>What do the Steiner tree and MIS experiments show?</span>
+    <summary><span class="q"><span class="qn">33</span>What do the Steiner tree and MIS experiments show?</span>
       <span class="gist">Steiner 树也有 E(2) 对称但解是树：PNDM-50 下 1.53/1.38/1.56%，学习方法中最好。MIS 没有坐标，只测扩散引擎：第二好，仅次于慢得多的 GenSCO。</span></summary>
     <div class="a">
       <p><b>Euclidean Steiner tree</b> is also E(2)-symmetric, but the solution is a tree, not a cycle. We use the same EGNN with a terminal flag and a Kruskal-style decoder. With 50-step PNDM we get <b>1.53%, 1.38% and 1.56%</b> at 10, 20 and 50 terminals, the best among learned solvers (Fast-T2T is about 2.2%).</p>
@@ -1188,7 +1216,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="results">
-    <summary><span class="q"><span class="qn">33</span>Should I use EDISCO instead of LKH-3 or HGS?</span>
+    <summary><span class="q"><span class="qn">34</span>Should I use EDISCO instead of LKH-3 or HGS?</span>
       <span class="gist">单个实例、时间充裕：LKH-3 / HGS 仍是金标准（也是我们的标签来源）。大量相似实例要快速求解时才有优势：TSP-500 0.28 s 对 LKH-3 4.64 s。</span></summary>
     <div class="a">
       <p>For a single instance with time to spare, LKH-3 and HGS are still the gold standard, and they also provide our training labels. Learned solvers are useful when you solve many similar instances fast. EDISCO gets 0.018% on TSP-500 in 0.28 s against 4.64 s for LKH-3, and 1.70% on CVRP-500 in 0.50 s against 240 s for HGS. At CVRP-1000 and 2000 the partition pipeline also beats default LKH-3 by 7.5% to 7.7%.</p>
@@ -1197,7 +1225,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
 
   <!-- ---------------- LIMITS ---------------- -->
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">34</span>★ What are the limitations?</span>
+    <summary><span class="q"><span class="qn">35</span>★ What are the limitations?</span>
       <span class="gist">只适用于欧氏问题。非对称和真实路网不在保证范围内。需要求解器标签。规模之间没有理论保证。TSP-1000 上 NEE 比贪心 + 2-opt 慢。</span></summary>
     <div class="a">
       <p><b>1.</b> The guarantee is for Euclidean problems like TSP, CVRP and Steiner trees. For graph problems like MIS or Max-Cut the answer depends on topology, not coordinates, so E(2) adds nothing.<br>
@@ -1210,7 +1238,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">35</span>What about real road networks or asymmetric costs?</span>
+    <summary><span class="q"><span class="qn">36</span>What about real road networks or asymmetric costs?</span>
       <span class="gist">未来工作：方向性编码器（MatNet、GREAT），或用 Finsler 多维尺度法把非对称代价嵌入成坐标，再研究哪些对称性还成立。</span></summary>
     <div class="a">
       <p>That's future work. Real road costs aren't Euclidean and can be asymmetric. Options include directional encoders such as MatNet and GREAT, or learning coordinates for asymmetric costs, for example with Finsler multidimensional scaling, and then studying which symmetries survive. Closing the gap between synthetic and real data is the main open problem.</p>
@@ -1218,7 +1246,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">36</span>Does it extend to 3D problems?</span>
+    <summary><span class="q"><span class="qn">37</span>Does it extend to 3D problems?</span>
       <span class="gist">EGNN 对任意维度 E(n) 都成立，所以原则上能直接用到 3D，但我们只做了 2D。</span></summary>
     <div class="a">
       <p>In principle yes. The EGNN is defined for E(n), and distances and relative vectors behave the same way in any dimension. We've only evaluated 2D problems, so I'd say it's a natural extension we haven't tested.</p>
@@ -1226,7 +1254,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">37</span>★ What if edges carry weights or vectors?</span>
+    <summary><span class="q"><span class="qn">38</span>★ What if edges carry weights or vectors?</span>
       <span class="gist">在 E(2) 下不变的权重直接加进边特征就行。带方向的向量：能用模长、内积等不变量无损表示就不用改，否则要加等变的边通道。</span></summary>
     <div class="a">
       <p>Our edge features are already 64 invariant scalar channels. <b>Weights</b> that don't change under E(2) can simply be added as extra edge inputs, and the invariance argument is unchanged.</p>
@@ -1235,7 +1263,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">38</span>Do you need optimal labels? Could you train with reinforcement learning?</span>
+    <summary><span class="q"><span class="qn">39</span>Do you need optimal labels? Could you train with reinforcement learning?</span>
       <span class="gist">需要求解器标签，和 DIFUSCO、T2T 一样。数据效率高正是为了降低标签成本。强化学习或自我改进训练还没试过。</span></summary>
     <div class="a">
       <p>Yes, it's supervised on solver labels, like DIFUSCO and T2T. Label cost is real at large sizes, which is one reason data efficiency matters. We use 33% to 50% of the data, and even 10% of the TSP-50 labels keeps the gap below 0.07%. Combining the invariant model with reinforcement learning or self-improvement training could remove the need for labels, but we haven't tried it.</p>
@@ -1243,7 +1271,7 @@ dl.gl dd .en{color:var(--muted);font-size:.92em}
   </details>
 
   <details class="qa" data-cat="limits">
-    <summary><span class="q"><span class="qn">39</span>Is the code available?</span>
+    <summary><span class="q"><span class="qn">40</span>Is the code available?</span>
       <span class="gist">代码公开在 GitHub，海报上有二维码。仓库里目前没有训练好的模型，需要的话请对方发邮件。</span></summary>
     <div class="a">
       <p>Yes. The training and inference code is at <b>github.com/ValleyC/EDISCO</b>, and the paper is at <b>arxiv.org/abs/2610.04953</b>. Both QR codes are on the poster. Trained checkpoints aren't in the repository yet, so if you need one, please email me.</p>
